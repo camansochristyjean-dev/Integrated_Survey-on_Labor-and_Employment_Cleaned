@@ -496,26 +496,49 @@ with tab2:
     )
     st.caption(targets_meta[selected_domain_tab2]["desc"])
 
-    domain_metrics = metrics_df[metrics_df["Target Domain"] == selected_domain_tab2]
-    melted_domain = domain_metrics.melt(
-        id_vars=["Model"],
-        value_vars=["Accuracy", "Precision", "Recall", "F1-Score", "ROC AUC"],
-        var_name="Metric",
-        value_name="Score",
+    st.markdown(f"### Classification Benchmark: {selected_domain_tab2}")
+    st.markdown(f"**Target Variable:** `{targets_meta[selected_domain_tab2]['col']}` — {targets_meta[selected_domain_tab2]['desc']}")
+
+    domain_metrics = (
+        metrics_df[metrics_df["Target Domain"] == selected_domain_tab2][
+            ["Model", "Accuracy", "Precision", "Recall", "F1-Score", "ROC AUC"]
+        ]
+        .rename(columns={"ROC AUC": "AUC"})
+        .reset_index(drop=True)
     )
 
-    fig_domain = px.bar(
-        melted_domain,
-        x="Metric",
-        y="Score",
-        color="Model",
-        barmode="group",
-        text_auto=".2f",
-        title=f"Model Benchmark for {selected_domain_tab2}",
-        color_discrete_sequence=["#0F4C81", "#E07A5F", "#2A9D8F", "#6D597A"],
+    st.dataframe(
+        domain_metrics.style.format(
+            {
+                "Accuracy": "{:.2%}",
+                "Precision": "{:.2%}",
+                "Recall": "{:.2%}",
+                "F1-Score": "{:.2%}",
+                "AUC": "{:.3f}",
+            }
+        ),
+        use_container_width=True,
     )
-    fig_domain.update_layout(yaxis_range=[0, 1.12], height=430)
-    st.plotly_chart(fig_domain, use_container_width=True)
+
+    with st.expander("📊 View Bar Chart Comparison (Optional)", expanded=False):
+        melted_domain = domain_metrics.melt(
+            id_vars=["Model"],
+            value_vars=["Accuracy", "Precision", "Recall", "F1-Score", "AUC"],
+            var_name="Metric",
+            value_name="Score",
+        )
+        fig_domain = px.bar(
+            melted_domain,
+            x="Metric",
+            y="Score",
+            color="Model",
+            barmode="group",
+            text_auto=".2f",
+            title=f"Model Benchmark for {selected_domain_tab2}",
+            color_discrete_sequence=["#0F4C81", "#E07A5F", "#2A9D8F", "#6D597A"],
+        )
+        fig_domain.update_layout(yaxis_range=[0, 1.12], height=400)
+        st.plotly_chart(fig_domain, use_container_width=True)
 
     # Feature Importance from Random Forest
     rf_pipe, rf_feats = trained_pipelines[selected_domain_tab2]["Random Forest"]
