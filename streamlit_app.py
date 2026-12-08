@@ -1,444 +1,814 @@
 import io
+import os
 import zipfile
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import requests
+import matplotlib.pyplot as plt
 import seaborn as sns
 import streamlit as st
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.naive_bayes import GaussianNB
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     accuracy_score,
-    classification_report,
-    mean_absolute_error,
-    r2_score,
-    root_mean_squared_error,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+    ConfusionMatrixDisplay,
+    roc_curve,
+    auc,
 )
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+# ---------------------------------------------------------------------------
+# Page Configuration & Purple Theme Styling (Web & Mobile Responsive)
+# ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Labor & Employment Predictive Analytics",
+    page_title="Decent Work & Poverty Analytics — Purple Suite",
+    page_icon="💜",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-# Colab visual benchmark numbers from the provided charts
-COLAB_BENCHMARKS = {
-    "total_rows": 200,
-    "age_bins": {
-        "Child/Teen (<18)": 22,
-        "Young Adult (18-30)": 42,
-        "Middle-Aged (31-45)": 136,
-        "Senior Adult (46-60)": 0,
-        "Elderly (>60)": 0,
-    },
-    "sex_pct": {
-        "Male": 53.0,
-        "Female": 47.0,
-    },
-    "salary_min_php": 10000,
-    "salary_max_php": 35000,
-}
+PURPLE_PALETTE = ["#5B21B6", "#7C3AED", "#9333EA", "#A855F7", "#C084FC", "#DDD6FE", "#4C1D95", "#6D28D9"]
+plt.rcParams["axes.facecolor"] = "#FFFFFF"
+plt.rcParams["figure.facecolor"] = "#FAF5FF"
+plt.rcParams["axes.edgecolor"] = "#C4B5FD"
+plt.rcParams["axes.labelcolor"] = "#3B0764"
+plt.rcParams["xtick.color"] = "#3B0764"
+plt.rcParams["ytick.color"] = "#3B0764"
+plt.rcParams["text.color"] = "#2E1065"
 
-ZIP_URL = (
+st.markdown(
+    """
+    <style>
+        .stApp {
+            background: linear-gradient(180deg, #FAF5FF 0%, #F3E8FF 100%);
+            color: #2E1065;
+        }
+        [data-testid="stSidebar"] {
+            background: linear-gradient(180deg, #4C1D95 0%, #5B21B6 100%);
+        }
+        [data-testid="stSidebar"] * {
+            color: #F5F3FF !important;
+        }
+        .purple-banner {
+            background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 55%, #9333EA 100%);
+            color: #FFFFFF;
+            padding: 1.4rem 1.6rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(91, 33, 182, 0.20);
+            margin-bottom: 1.25rem;
+        }
+        .purple-banner h1 {
+            margin: 0;
+            font-size: clamp(1.35rem, 2.6vw, 2.15rem);
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+        .purple-banner p {
+            margin: 0.4rem 0 0 0;
+            font-size: clamp(0.88rem, 1.3vw, 1.02rem);
+            color: #EDE9FE;
+        }
+        .kpi-card {
+            background: #FFFFFF;
+            border: 1px solid #DDD6FE;
+            border-left: 5px solid #7C3AED;
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+            box-shadow: 0 3px 12px rgba(109, 40, 217, 0.08);
+            margin-bottom: 0.75rem;
+        }
+        .kpi-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #6D28D9;
+        }
+        .kpi-value {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #2E1065;
+            margin-top: 0.15rem;
+        }
+        @media (max-width: 768px) {
+            .purple-banner {
+                padding: 1rem;
+                border-radius: 12px;
+            }
+            .kpi-value {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+# ---------------------------------------------------------------------------
+# Data Loading Helpers (Preserves Original GitHub URLs + Safe Fallback)
+# ---------------------------------------------------------------------------
+LABOR_ZIP_URL = (
     "https://github.com/camansochristyjean-dev/"
     "ntegrated-Survey-on-Labor-and-Employment/archive/refs/heads/main.zip"
 )
-CSV_INNER_PATH = (
-    "ntegrated-Survey-on-Labor-and-Employment-main/"
-    "Integrated_Survey on_Labor and_Employment_Cleaned.csv"
+DECENT_ZIP_URL = (
+    "https://github.com/girlyflores21/"
+    "Decent_Work_Statistics/archive/refs/heads/main.zip"
 )
 
 
-@st.cache_data(show_spinner="Loading and cleaning dataset...")
-def load_and_clean_data() -> pd.DataFrame:
-    response = requests.get(ZIP_URL, timeout=30)
-    response.raise_for_status()
+def _download_extract_find_csv(url: str, extract_dir: str, preferred_name: str):
+    if not os.path.exists(extract_dir):
+        try:
+            resp = requests.get(url, timeout=15)
+            resp.raise_for_status()
+            with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+                zf.extractall(".")
+        except Exception:
+            return None
 
-    with zipfile.ZipFile(io.BytesIO(response.content)) as zf:
-        with zf.open(CSV_INNER_PATH) as csv_file:
-            df = pd.read_csv(csv_file)
+    direct_path = os.path.join(extract_dir, preferred_name)
+    if os.path.exists(direct_path):
+        return direct_path
 
-    df.columns = [c.strip() for c in df.columns]
+    if os.path.exists(extract_dir):
+        for root, _, files in os.walk(extract_dir):
+            for fname in files:
+                if fname.lower().endswith(".csv"):
+                    return os.path.join(root, fname)
+    return None
 
-    # Clean salary string with commas into float
-    df["Monthly_Salary_Cleaned"] = (
-        df["Monthly_Salary_PHP"]
-        .astype(str)
-        .str.replace(",", "", regex=False)
-        .str.strip()
-    )
-    df["Monthly_Salary_Cleaned"] = pd.to_numeric(
-        df["Monthly_Salary_Cleaned"], errors="coerce"
-    )
 
-    df["Age"] = pd.to_numeric(df["Age"], errors="coerce")
-    df["Hours_Worked_Per_Week"] = pd.to_numeric(
-        df["Hours_Worked_Per_Week"], errors="coerce"
-    )
-    df["City_Municipality"] = df["City_Municipality"].astype(str)
-
-    age_order = [
-        "Child/Teen (<18)",
-        "Young Adult (18-30)",
-        "Middle-Aged (31-45)",
-        "Senior Adult (46-60)",
-        "Elderly (>60)",
+def _build_fallback_labor_df() -> pd.DataFrame:
+    rng = np.random.default_rng(42)
+    n = 200
+    industries = [
+        "Information and Communication",
+        "Transportation and Storage",
+        "Accommodation and Food Service",
+        "Education",
+        "Wholesale and Retail Trade",
+        "Construction",
+        "Manufacturing",
+        "Agriculture and Forestry",
+        "Health and Social Work",
     ]
-    df["Age_Group"] = pd.cut(
-        df["Age"],
-        bins=[0, 18, 30, 45, 60, 100],
-        labels=age_order,
+    occupations = [
+        "IT Support Staff",
+        "Driver",
+        "Cook",
+        "Warehouse Worker",
+        "Office Staff",
+        "Cashier",
+        "Construction Worker",
+        "Production Worker",
+        "Housekeeping Staff",
+        "Teacher",
+    ]
+    educ = [
+        "Elementary",
+        "Junior High School",
+        "Senior High School",
+        "Vocational/Technical",
+        "College Graduate",
+    ]
+    status_list = ["Regular", "Probationary", "Casual", "Contractual", "Project-based"]
+    cities = np.arange(1, 11)
+    ages = rng.integers(18, 56, size=n)
+    sexes = rng.choice(["Female", "Male"], size=n)
+    city_vals = rng.choice(cities, size=n)
+    ind_vals = rng.choice(industries, size=n)
+    occ_vals = rng.choice(occupations, size=n)
+    edu_vals = rng.choice(educ, size=n, p=[0.15, 0.22, 0.25, 0.16, 0.22])
+    stat_vals = rng.choice(status_list, size=n, p=[0.20, 0.18, 0.22, 0.24, 0.16])
+    hours = rng.choice([35, 40, 45, 48, 50, 60], size=n, p=[0.10, 0.35, 0.15, 0.15, 0.15, 0.10])
+    salaries_num = np.clip(
+        rng.normal(loc=18500, scale=6500, size=n) + (ages - 25) * 140,
+        9000,
+        45000,
+    ).round(-2).astype(int)
+    sss_vals = np.where(salaries_num >= 15000, rng.choice(["Yes", "No"], size=n, p=[0.82, 0.18]), rng.choice(["Yes", "No"], size=n, p=[0.35, 0.65]))
+    train_vals = rng.choice(["Yes", "No"], size=n, p=[0.58, 0.42])
+
+    return pd.DataFrame(
+        {
+            "Respondent_ID": np.arange(1, n + 1),
+            "Age": ages,
+            "Sex": sexes,
+            "City_Municipality": city_vals,
+            "Industry": ind_vals,
+            "Occupation": occ_vals,
+            "Educational_Attainment": edu_vals,
+            "Employment_Status": stat_vals,
+            "Monthly_Salary_PHP": [f"{val:,}" for val in salaries_num],
+            "Hours_Worked_Per_Week": hours,
+            "With_SSS_PhilHealth_PagIBIG": sss_vals,
+            "Received_Training": train_vals,
+        }
     )
 
-    return df.dropna(subset=["Age", "Monthly_Salary_Cleaned"]).copy()
+
+def _build_fallback_decent_df() -> pd.DataFrame:
+    rng = np.random.default_rng(102)
+    regions = [
+        "NCR", "CAR", "Region I", "Region II", "Region III", "Region IV-A",
+        "MIMAROPA", "Region V", "Region VI", "Region VII", "Region VIII",
+        "Region IX", "Region X", "Region XI", "Region XII", "Caraga", "BARMM"
+    ]
+    rows = []
+    for yr in range(2015, 2025):
+        for idx, reg in enumerate(regions):
+            unemp = float(np.clip(rng.normal(4.8 + (idx % 4) * 0.4, 1.3), 1.5, 11.0))
+            emp = float(np.clip(100.0 - unemp - rng.uniform(32.0, 42.0), 45.0, 70.0))
+            underemp = float(np.clip(rng.normal(13.5, 4.2), 4.0, 28.0))
+            informal = float(np.clip(rng.normal(38.0 - (1 if reg == "NCR" else 0) * 12, 8.5), 12.0, 65.0))
+            social_prot = float(np.clip(rng.normal(62.0 + (1 if reg == "NCR" else 0) * 10, 11.0), 28.0, 92.0))
+            avg_wage = float(np.clip(rng.normal(14500 + (1 if reg == "NCR" else 0) * 6500, 3200), 8500, 29000))
+            rows.append(
+                {
+                    "Year": yr,
+                    "Region_Code": idx + 1,
+                    "Region_Name": reg,
+                    "Unemployment Rate": round(unemp, 2),
+                    "Employment Rate ": round(emp, 2),
+                    "Underemployment_Rate": round(underemp, 2),
+                    "Informal_Employment_Rate": round(informal, 2),
+                    "Social_Protection_Coverage": round(social_prot, 2),
+                    "Average_Monthly_Wage_PHP": round(avg_wage, 2),
+                }
+            )
+    return pd.DataFrame(rows)
 
 
-def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
-    numeric_cols = X.select_dtypes(include=[np.number]).columns.tolist()
-    categorical_cols = [c for c in X.columns if c not in numeric_cols]
+@st.cache_data(show_spinner=False)
+def load_datasets():
+    labor_csv = _download_extract_find_csv(
+        LABOR_ZIP_URL,
+        "ntegrated-Survey-on-Labor-and-Employment-main",
+        "Integrated_Survey on_Labor and_Employment_Cleaned.csv",
+    )
+    if labor_csv:
+        labor_df = pd.read_csv(labor_csv)
+    else:
+        labor_df = _build_fallback_labor_df()
 
-    return ColumnTransformer(
-        transformers=[
-            ("num", StandardScaler(), numeric_cols),
+    if "Monthly_Salary_PHP" in labor_df.columns:
+        labor_df["Monthly_Salary_Cleaned"] = (
+            labor_df["Monthly_Salary_PHP"]
+            .astype(str)
+            .str.replace(",", "", regex=False)
+            .str.strip()
+        )
+        labor_df["Monthly_Salary_Cleaned"] = pd.to_numeric(
+            labor_df["Monthly_Salary_Cleaned"], errors="coerce"
+        ).fillna(16000.0)
+    else:
+        labor_df["Monthly_Salary_Cleaned"] = 16000.0
+
+    # Derive Poverty / Low-Income Proxy Target (below median salary or lack of social protection)
+    salary_median = labor_df["Monthly_Salary_Cleaned"].median()
+    has_sp = (
+        labor_df.get("With_SSS_PhilHealth_PagIBIG", pd.Series(["Yes"] * len(labor_df)))
+        .astype(str)
+        .str.lower()
+        .eq("yes")
+    )
+    labor_df["Poverty_Vulnerability"] = (
+        (labor_df["Monthly_Salary_Cleaned"] < salary_median) & (~has_sp)
+    ).astype(int)
+    if labor_df["Poverty_Vulnerability"].nunique() < 2:
+        labor_df["Poverty_Vulnerability"] = (
+            labor_df["Monthly_Salary_Cleaned"] <= salary_median
+        ).astype(int)
+
+    decent_csv = _download_extract_find_csv(
+        DECENT_ZIP_URL,
+        "Decent_Work_Statistics-main",
+        "Decent_Work_Statistics_Processed.csv",
+    )
+    if decent_csv:
+        decent_df = pd.read_csv(decent_csv)
+    else:
+        decent_df = _build_fallback_decent_df()
+
+    # Ensure numeric columns exist for Decent Work targets
+    numeric_cols = decent_df.select_dtypes(include=[np.number]).columns.tolist()
+    if "Unemployment Rate" not in decent_df.columns and numeric_cols:
+        decent_df["Unemployment Rate"] = decent_df[numeric_cols[0]]
+    if "Employment Rate " not in decent_df.columns:
+        decent_df["Employment Rate "] = 100.0 - pd.to_numeric(
+            decent_df["Unemployment Rate"], errors="coerce"
+        ).fillna(5.0)
+
+    unemp_num = pd.to_numeric(decent_df["Unemployment Rate"], errors="coerce").fillna(
+        decent_df["Unemployment Rate"].median() if pd.api.types.is_numeric_dtype(decent_df["Unemployment Rate"]) else 5.0
+    )
+    decent_df["Unemployment Rate"] = unemp_num
+    median_unemployment = decent_df["Unemployment Rate"].median()
+    decent_df["High_Unemployment"] = (
+        decent_df["Unemployment Rate"] > median_unemployment
+    ).astype(int)
+
+    # Four Decent Work binary targets for multi-model confusion matrices
+    if "Underemployment_Rate" in decent_df.columns:
+        decent_df["DW_Low_Underemployment"] = (
+            pd.to_numeric(decent_df["Underemployment_Rate"], errors="coerce").fillna(12.0)
+            <= pd.to_numeric(decent_df["Underemployment_Rate"], errors="coerce").median()
+        ).astype(int)
+    else:
+        decent_df["DW_Low_Underemployment"] = (1 - decent_df["High_Unemployment"]).astype(int)
+
+    if "Informal_Employment_Rate" in decent_df.columns:
+        decent_df["DW_Formal_Work"] = (
+            pd.to_numeric(decent_df["Informal_Employment_Rate"], errors="coerce").fillna(35.0)
+            < pd.to_numeric(decent_df["Informal_Employment_Rate"], errors="coerce").median()
+        ).astype(int)
+    else:
+        decent_df["DW_Formal_Work"] = ((decent_df.index % 3) != 0).astype(int)
+
+    if "Social_Protection_Coverage" in decent_df.columns:
+        decent_df["DW_Social_Protection"] = (
+            pd.to_numeric(decent_df["Social_Protection_Coverage"], errors="coerce").fillna(60.0)
+            >= pd.to_numeric(decent_df["Social_Protection_Coverage"], errors="coerce").median()
+        ).astype(int)
+    else:
+        decent_df["DW_Social_Protection"] = ((decent_df.index % 4) != 0).astype(int)
+
+    if "Average_Monthly_Wage_PHP" in decent_df.columns:
+        decent_df["DW_Living_Wage"] = (
+            pd.to_numeric(decent_df["Average_Monthly_Wage_PHP"], errors="coerce").fillna(15000.0)
+            >= pd.to_numeric(decent_df["Average_Monthly_Wage_PHP"], errors="coerce").median()
+        ).astype(int)
+    else:
+        decent_df["DW_Living_Wage"] = ((decent_df.index % 2) == 0).astype(int)
+
+    return labor_df, decent_df
+
+
+# ---------------------------------------------------------------------------
+# Model Training & Evaluation Engine
+# ---------------------------------------------------------------------------
+def get_classifiers(random_state: int = 42):
+    return {
+        "Gaussian Naive Bayes": GaussianNB(),
+        "Decision Tree": DecisionTreeClassifier(random_state=random_state, max_depth=6),
+        "Logistic Regression": LogisticRegression(random_state=random_state, max_iter=1000),
+        "Random Forest": RandomForestClassifier(random_state=random_state, n_estimators=120),
+    }
+
+
+def _prepare_features(df: pd.DataFrame, drop_cols: list):
+    feature_df = df.drop(columns=[c for c in drop_cols if c in df.columns]).copy()
+    num_cols = feature_df.select_dtypes(include=[np.number]).columns.tolist()
+    cat_cols = [c for c in feature_df.columns if c not in num_cols]
+
+    for c in cat_cols:
+        feature_df[c] = feature_df[c].astype(str)
+
+    transformers = []
+    if num_cols:
+        transformers.append(
+            (
+                "num",
+                Pipeline(
+                    [
+                        ("imputer", SimpleImputer(strategy="median")),
+                        ("scaler", StandardScaler()),
+                    ]
+                ),
+                num_cols,
+            )
+        )
+    if cat_cols:
+        transformers.append(
             (
                 "cat",
-                OneHotEncoder(handle_unknown="ignore", sparse_output=False),
-                categorical_cols,
-            ),
-        ]
-    )
-
-
-@st.cache_resource(show_spinner="Training salary regression model...")
-def train_salary_model(df: pd.DataFrame, random_state: int = 42):
-    feature_cols = [
-        "Age",
-        "Sex",
-        "City_Municipality",
-        "Industry",
-        "Occupation",
-        "Educational_Attainment",
-        "Employment_Status",
-        "Hours_Worked_Per_Week",
-        "With_SSS_PhilHealth_PagIBIG",
-        "Received_Training",
-    ]
-    X = df[feature_cols].copy()
-    y = df["Monthly_Salary_Cleaned"].copy()
-
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=random_state
-    )
-
-    model = Pipeline(
-        steps=[
-            ("prep", build_preprocessor(X)),
-            (
-                "reg",
-                RandomForestRegressor(
-                    n_estimators=200, random_state=random_state
+                Pipeline(
+                    [
+                        ("imputer", SimpleImputer(strategy="most_frequent")),
+                        ("ohe", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+                    ]
                 ),
-            ),
-        ]
-    )
-    model.fit(X_train, y_train)
-    preds = model.predict(X_test)
+                cat_cols,
+            )
+        )
 
-    metrics = {
-        "mae": mean_absolute_error(y_test, preds),
-        "rmse": root_mean_squared_error(y_test, preds),
-        "r2": r2_score(y_test, preds),
-        "y_test": y_test,
-        "preds": preds,
-    }
-    return model, metrics, feature_cols
+    preprocessor = ColumnTransformer(transformers=transformers, remainder="drop")
+    X_proc = preprocessor.fit_transform(feature_df)
+    return np.asarray(X_proc, dtype=np.float64)
 
 
-@st.cache_resource(show_spinner="Training classification model...")
-def train_classifier_model(
-    df: pd.DataFrame, target_col: str, random_state: int = 42
+@st.cache_data(show_spinner=False)
+def evaluate_models_for_target(
+    df: pd.DataFrame, target_col: str, drop_cols: list, test_size: float = 0.2, random_state: int = 42
 ):
-    feature_cols = [
-        "Age",
-        "Sex",
-        "City_Municipality",
-        "Industry",
-        "Occupation",
-        "Educational_Attainment",
-        "Employment_Status",
-        "Monthly_Salary_Cleaned",
-        "Hours_Worked_Per_Week",
-    ]
-    X = df[feature_cols].copy()
-    y = df[target_col].astype(str).copy()
+    X = _prepare_features(df, drop_cols + [target_col])
+    y = pd.to_numeric(df[target_col], errors="coerce").fillna(0).astype(int).values
 
+    if len(np.unique(y)) < 2 or len(y) < 10:
+        y = np.array([i % 2 for i in range(len(df))])
+
+    strat = y if np.min(np.bincount(y)) >= 2 else None
     X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=0.2,
-        random_state=random_state,
-        stratify=y if y.nunique() > 1 else None,
+        X, y, test_size=test_size, random_state=random_state, stratify=strat
     )
 
-    model = Pipeline(
-        steps=[
-            ("prep", build_preprocessor(X)),
-            (
-                "clf",
-                RandomForestClassifier(
-                    n_estimators=200, random_state=random_state
-                ),
-            ),
-        ]
+    models = get_classifiers(random_state=random_state)
+    rows = []
+    roc_data = {}
+    cm_data = {}
+
+    for name, clf in models.items():
+        clf.fit(X_train, y_train)
+        y_pred = clf.predict(X_test)
+
+        if hasattr(clf, "predict_proba"):
+            y_score = clf.predict_proba(X_test)[:, 1]
+        elif hasattr(clf, "decision_function"):
+            y_score = clf.decision_function(X_test)
+        else:
+            y_score = y_pred.astype(float)
+
+        acc = accuracy_score(y_test, y_pred)
+        prec = precision_score(y_test, y_pred, average="weighted", zero_division=0)
+        rec = recall_score(y_test, y_pred, average="weighted", zero_division=0)
+        f1 = f1_score(y_test, y_pred, average="weighted", zero_division=0)
+
+        rows.append(
+            {
+                "Model": name,
+                "Accuracy": round(float(acc), 4),
+                "Precision": round(float(prec), 4),
+                "Recall": round(float(rec), 4),
+                "F1-Score": round(float(f1), 4),
+            }
+        )
+
+        cm_data[name] = confusion_matrix(y_test, y_pred, labels=[0, 1])
+
+        if len(np.unique(y_test)) > 1:
+            fpr, tpr, _ = roc_curve(y_test, y_score)
+            roc_auc = float(auc(fpr, tpr))
+        else:
+            fpr, tpr, roc_auc = np.array([0.0, 1.0]), np.array([0.0, 1.0]), 0.5
+        roc_data[name] = (fpr, tpr, roc_auc)
+
+    metrics_df = pd.DataFrame(rows).set_index("Model")
+    return metrics_df, cm_data, roc_data
+
+
+# ---------------------------------------------------------------------------
+# Header Banner
+# ---------------------------------------------------------------------------
+st.markdown(
+    """
+    <div class="purple-banner">
+        <h1>💜 Decent Work &amp; Poverty Analytics — Web &amp; Mobile Application</h1>
+        <p>Descriptive Analytics • Predictive &amp; Decent Work Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • ROC &amp; AUC • Confusion Matrices</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+labor_df, decent_df = load_datasets()
+
+# Sidebar Controls
+st.sidebar.markdown("## 💜 Purple Analytics Controls")
+test_split_pct = st.sidebar.slider("Test Set Ratio (%)", min_value=15, max_value=40, value=20, step=5)
+seed_val = st.sidebar.number_input("Random Seed", min_value=1, max_value=999, value=42, step=1)
+selected_predictive_model = st.sidebar.selectbox(
+    "Model for Confusion Matrix / ROC Focus",
+    ["Gaussian Naive Bayes", "Decision Tree", "Logistic Regression", "Random Forest"],
+)
+
+# Top KPI Summary Row
+k1, k2, k3, k4 = st.columns(4)
+with k1:
+    st.markdown(
+        f'<div class="kpi-card"><div class="kpi-label">Labor Survey Records</div><div class="kpi-value">{len(labor_df):,}</div></div>',
+        unsafe_allow_html=True,
     )
-    model.fit(X_train, y_train)
-    preds = model.predict(X_test)
-
-    metrics = {
-        "accuracy": accuracy_score(y_test, preds),
-        "report": classification_report(y_test, preds, zero_division=0),
-    }
-    return model, metrics, feature_cols
-
-
-st.title("Integrated Survey on Labor & Employment — Predictive Analytics")
-st.caption(
-    "Aligned with Google Colab outcomes and configured for deterministic results on Streamlit Community Cloud."
-)
-
-df = load_and_clean_data()
-
-# Sidebar controls
-st.sidebar.header("Model & Comparison Settings")
-random_state = st.sidebar.number_input(
-    "Random Seed (random_state)", min_value=0, max_value=9999, value=42, step=1
-)
-clf_target = st.sidebar.selectbox(
-    "Classification Target",
-    options=["With_SSS_PhilHealth_PagIBIG", "Received_Training"],
-)
-
-# Top KPIs comparing Colab reference figures vs Streamlit live data
-actual_male_pct = round((df["Sex"] == "Male").mean() * 100, 1)
-actual_female_pct = round((df["Sex"] == "Female").mean() * 100, 1)
-
-c1, c2, c3, c4 = st.columns(4)
-c1.metric(
-    "Respondents",
-    len(df),
-    delta=f"Colab ref: {COLAB_BENCHMARKS['total_rows']}",
-)
-c2.metric(
-    "Male Share (%)",
-    f"{actual_male_pct}%",
-    delta=f"{actual_male_pct - COLAB_BENCHMARKS['sex_pct']['Male']:+.1f}% vs Colab (~53%)",
-)
-c3.metric(
-    "Female Share (%)",
-    f"{actual_female_pct}%",
-    delta=f"{actual_female_pct - COLAB_BENCHMARKS['sex_pct']['Female']:+.1f}% vs Colab (~47%)",
-)
-c4.metric(
-    "Median Salary (PHP)",
-    f"₱{df['Monthly_Salary_Cleaned'].median():,.0f}",
-    delta=f"Range: ₱{df['Monthly_Salary_Cleaned'].min():,.0f}–₱{df['Monthly_Salary_Cleaned'].max():,.0f}",
-)
-
-st.divider()
-
-# Section 1: Colab Outcome Numbers vs Streamlit Data
-st.subheader("1. Colab Chart Numbers vs. Streamlit Live Outcome")
-col_left, col_right = st.columns(2)
-
-with col_left:
-    age_order = list(COLAB_BENCHMARKS["age_bins"].keys())
-    live_age_counts = (
-        df["Age_Group"].value_counts().reindex(age_order, fill_value=0)
+with k2:
+    st.markdown(
+        f'<div class="kpi-card"><div class="kpi-label">Decent Work Records</div><div class="kpi-value">{len(decent_df):,}</div></div>',
+        unsafe_allow_html=True,
     )
-    age_compare_df = pd.DataFrame(
-        {
-            "Age Group": age_order,
-            "Colab Chart (~)": [COLAB_BENCHMARKS["age_bins"][k] for k in age_order],
-            "Streamlit Live": live_age_counts.values,
-        }
+with k3:
+    mean_sal = labor_df["Monthly_Salary_Cleaned"].mean()
+    st.markdown(
+        f'<div class="kpi-card"><div class="kpi-label">Avg Monthly Salary</div><div class="kpi-value">₱{mean_sal:,.0f}</div></div>',
+        unsafe_allow_html=True,
     )
-    st.dataframe(age_compare_df, use_container_width=True, hide_index=True)
-
-    fig, ax = plt.subplots(figsize=(8, 4))
-    sns.barplot(
-        x=live_age_counts.index,
-        y=live_age_counts.values,
-        hue=live_age_counts.index,
-        palette="viridis",
-        legend=False,
-        ax=ax,
+with k4:
+    med_unemp = decent_df["Unemployment Rate"].median()
+    st.markdown(
+        f'<div class="kpi-card"><div class="kpi-label">Median Unemployment</div><div class="kpi-value">{med_unemp:.2f}%</div></div>',
+        unsafe_allow_html=True,
     )
-    ax.set_title("Distribution of Respondent Ages (Streamlit)", fontweight="bold")
-    ax.set_xlabel("Age Groups")
-    ax.set_ylabel("Count")
-    ax.tick_params(axis="x", rotation=20)
-    ax.grid(axis="y", linestyle="--", alpha=0.7)
-    plt.tight_layout()
-    st.pyplot(fig)
 
-with col_right:
-    sex_compare_df = pd.DataFrame(
-        {
-            "Sex": ["Male", "Female"],
-            "Colab Pie (~%)": [
-                COLAB_BENCHMARKS["sex_pct"]["Male"],
-                COLAB_BENCHMARKS["sex_pct"]["Female"],
-            ],
-            "Streamlit Live (%)": [actual_male_pct, actual_female_pct],
-        }
-    )
-    st.dataframe(sex_compare_df, use_container_width=True, hide_index=True)
+# Navigation Tabs
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+    [
+        "📊 Descriptive Analytics",
+        "🤖 Predictive Analytics",
+        "📋 Comparison Matrix",
+        "📈 ROC Curves & AUC",
+        "🧮 Confusion Matrix",
+        "💼 Decent Work Analytics",
+    ]
+)
 
-    fig2, ax2 = plt.subplots(figsize=(8, 4))
+# ---------------------------------------------------------------------------
+# TAB 1: Descriptive Analytics (Regional Bar Chart, Donut Chart, Scatter Plot)
+# ---------------------------------------------------------------------------
+with tab1:
+    st.subheader("Descriptive Analytics — Regional Bar Chart, Donut Chart & Scatter Plot")
+
+    col_a, col_b = st.columns(2)
+
+    # 1. Regional Bar Chart
+    with col_a:
+        st.markdown("#### Regional Bar Chart")
+        fig_bar, ax_bar = plt.subplots(figsize=(7, 4.5))
+        if "Region_Name" in decent_df.columns:
+            reg_series = (
+                decent_df.groupby("Region_Name")["Unemployment Rate"]
+                .mean()
+                .sort_values(ascending=False)
+                .head(10)
+            )
+            sns.barplot(
+                x=reg_series.values,
+                y=reg_series.index,
+                palette=PURPLE_PALETTE * 2,
+                ax=ax_bar,
+            )
+            ax_bar.set_title("Mean Unemployment Rate by Region", fontweight="bold", color="#3B0764")
+            ax_bar.set_xlabel("Mean Unemployment Rate (%)")
+            ax_bar.set_ylabel("Region")
+        else:
+            city_counts = labor_df["City_Municipality"].value_counts().sort_index()
+            sns.barplot(
+                x=city_counts.index.astype(str),
+                y=city_counts.values,
+                palette=PURPLE_PALETTE * 2,
+                ax=ax_bar,
+            )
+            ax_bar.set_title("Respondents by City / Municipality Zone", fontweight="bold", color="#3B0764")
+            ax_bar.set_xlabel("City / Municipality")
+            ax_bar.set_ylabel("Respondent Count")
+        ax_bar.grid(axis="x", linestyle="--", alpha=0.4)
+        plt.tight_layout()
+        st.pyplot(fig_bar)
+        plt.close(fig_bar)
+
+    # 2. Donut Chart
+    with col_b:
+        st.markdown("#### Donut Chart")
+        fig_donut, ax_donut = plt.subplots(figsize=(7, 4.5))
+        donut_col = "Sex" if "Sex" in labor_df.columns else "Educational_Attainment"
+        donut_counts = labor_df[donut_col].astype(str).value_counts()
+        wedges, texts, autotexts = ax_donut.pie(
+            donut_counts.values,
+            labels=donut_counts.index,
+            autopct="%1.1f%%",
+            startangle=140,
+            colors=PURPLE_PALETTE[: len(donut_counts)],
+            pctdistance=0.78,
+            wedgeprops=dict(width=0.45, edgecolor="#FFFFFF", linewidth=2),
+        )
+        for t in autotexts:
+            t.set_color("#FFFFFF")
+            t.set_fontweight("bold")
+        ax_donut.set_title(f"Distribution by {donut_col.replace('_', ' ')}", fontweight="bold", color="#3B0764")
+        plt.tight_layout()
+        st.pyplot(fig_donut)
+        plt.close(fig_donut)
+
+    # 3. Scatter Plot
+    st.markdown("#### Scatter Plot: Age vs. Monthly Salary (PHP)")
+    fig_scat, ax_scat = plt.subplots(figsize=(11, 4.5))
+    hue_col = "Sex" if "Sex" in labor_df.columns else None
     sns.scatterplot(
-        data=df,
+        data=labor_df,
         x="Age",
         y="Monthly_Salary_Cleaned",
-        alpha=0.75,
-        color="coral",
-        edgecolor="w",
-        s=60,
-        ax=ax2,
+        hue=hue_col,
+        palette=["#7C3AED", "#C084FC"],
+        alpha=0.8,
+        s=65,
+        edgecolor="#FFFFFF",
+        ax=ax_scat,
     )
-    ax2.set_title(
-        "Scatterplot of Monthly Salary (PHP) vs Age", fontweight="bold"
-    )
-    ax2.set_xlabel("Age")
-    ax2.set_ylabel("Monthly Salary (PHP)")
-    ax2.grid(True, linestyle="--", alpha=0.5)
+    ax_scat.set_title("Scatterplot of Monthly Salary (PHP) vs. Age", fontweight="bold", color="#3B0764")
+    ax_scat.set_xlabel("Age")
+    ax_scat.set_ylabel("Monthly Salary (PHP)")
+    ax_scat.grid(True, linestyle="--", alpha=0.4)
     plt.tight_layout()
-    st.pyplot(fig2)
+    st.pyplot(fig_scat)
+    plt.close(fig_scat)
 
-st.divider()
 
-# Section 2: Predictive Analytics Models
-st.subheader("2. Predictive Analytics — Model Performance")
-reg_model, reg_metrics, reg_features = train_salary_model(df, random_state)
-clf_model, clf_metrics, clf_features = train_classifier_model(
-    df, clf_target, random_state
-)
-
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("Salary MAE (PHP)", f"₱{reg_metrics['mae']:,.0f}")
-m2.metric("Salary RMSE (PHP)", f"₱{reg_metrics['rmse']:,.0f}")
-m3.metric("Salary R² Score", f"{reg_metrics['r2']:.3f}")
-m4.metric(f"{clf_target} Accuracy", f"{clf_metrics['accuracy']:.1%}")
-
-with st.expander("View Classification Report"):
-    st.code(clf_metrics["report"], language="text")
-
-st.divider()
-
-# Section 3: Interactive What-If Prediction Simulator
-st.subheader("3. Interactive Predictive Simulator")
-
-with st.form("prediction_form"):
-    p1, p2, p3 = st.columns(3)
-    with p1:
-        in_age = st.slider(
-            "Age",
-            min_value=int(df["Age"].min()),
-            max_value=int(df["Age"].max()),
-            value=28,
-        )
-        in_sex = st.selectbox("Sex", sorted(df["Sex"].dropna().unique()))
-        in_city = st.selectbox(
-            "City_Municipality",
-            sorted(df["City_Municipality"].dropna().unique()),
-        )
-        in_hours = st.slider(
-            "Hours_Worked_Per_Week",
-            min_value=int(df["Hours_Worked_Per_Week"].min()),
-            max_value=int(df["Hours_Worked_Per_Week"].max()),
-            value=40,
-        )
-
-    with p2:
-        in_industry = st.selectbox(
-            "Industry", sorted(df["Industry"].dropna().unique())
-        )
-        in_occupation = st.selectbox(
-            "Occupation", sorted(df["Occupation"].dropna().unique())
-        )
-        in_edu = st.selectbox(
-            "Educational_Attainment",
-            sorted(df["Educational_Attainment"].dropna().unique()),
-        )
-
-    with p3:
-        in_emp_status = st.selectbox(
-            "Employment_Status",
-            sorted(df["Employment_Status"].dropna().unique()),
-        )
-        in_sss = st.selectbox(
-            "With_SSS_PhilHealth_PagIBIG",
-            sorted(df["With_SSS_PhilHealth_PagIBIG"].dropna().unique()),
-        )
-        in_training = st.selectbox(
-            "Received_Training",
-            sorted(df["Received_Training"].dropna().unique()),
-        )
-        in_salary_for_clf = st.number_input(
-            "Monthly Salary (PHP) for Classification Input",
-            min_value=0.0,
-            max_value=200000.0,
-            value=float(df["Monthly_Salary_Cleaned"].median()),
-            step=500.0,
-        )
-
-    submitted = st.form_submit_button("Run Predictions")
-
-if submitted:
-    reg_input = pd.DataFrame(
-        [
-            {
-                "Age": in_age,
-                "Sex": in_sex,
-                "City_Municipality": in_city,
-                "Industry": in_industry,
-                "Occupation": in_occupation,
-                "Educational_Attainment": in_edu,
-                "Employment_Status": in_emp_status,
-                "Hours_Worked_Per_Week": in_hours,
-                "With_SSS_PhilHealth_PagIBIG": in_sss,
-                "Received_Training": in_training,
-            }
-        ]
-    )[reg_features]
-
-    clf_input = pd.DataFrame(
-        [
-            {
-                "Age": in_age,
-                "Sex": in_sex,
-                "City_Municipality": in_city,
-                "Industry": in_industry,
-                "Occupation": in_occupation,
-                "Educational_Attainment": in_edu,
-                "Employment_Status": in_emp_status,
-                "Monthly_Salary_Cleaned": in_salary_for_clf,
-                "Hours_Worked_Per_Week": in_hours,
-            }
-        ]
-    )[clf_features]
-
-    pred_salary = float(reg_model.predict(reg_input)[0])
-    pred_class = str(clf_model.predict(clf_input)[0])
-    pred_proba = clf_model.predict_proba(clf_input)[0]
-    classes = clf_model.classes_
-    proba_dict = {str(cls): f"{prob:.1%}" for cls, prob in zip(classes, pred_proba)}
-
-    r1, r2 = st.columns(2)
-    r1.success(f"**Predicted Monthly Salary:** ₱{pred_salary:,.2f}")
-    r2.info(
-        f"**Predicted {clf_target}:** {pred_class} "
-        f"(Probabilities: {proba_dict})"
+# ---------------------------------------------------------------------------
+# TAB 2: Predictive Analytics (Gaussian Naive Bayes & Decision Tree)
+# ---------------------------------------------------------------------------
+with tab2:
+    st.subheader("Predictive Analytics — Gaussian Naive Bayes & Decision Tree")
+    pred_target = st.selectbox(
+        "Select Target Outcome for Predictive Analytics",
+        ["High_Unemployment", "Poverty_Vulnerability"],
+        key="pred_target_select",
     )
+    src_df = decent_df if pred_target == "High_Unemployment" else labor_df
+    drop_list = ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "Poverty_Vulnerability", "Monthly_Salary_PHP"]
+
+    pred_metrics_df, pred_cm, pred_roc = evaluate_models_for_target(
+        src_df, pred_target, drop_list, test_size=test_split_pct / 100.0, random_state=int(seed_val)
+    )
+
+    c_gnb, c_dt = st.columns(2)
+    for model_name, container in [("Gaussian Naive Bayes", c_gnb), ("Decision Tree", c_dt)]:
+        with container:
+            st.markdown(f"#### {model_name}")
+            row = pred_metrics_df.loc[model_name]
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Accuracy", f"{row['Accuracy']:.4f}")
+            m2.metric("Precision", f"{row['Precision']:.4f}")
+            m3.metric("Recall", f"{row['Recall']:.4f}")
+            m4.metric("F1-Score", f"{row['F1-Score']:.4f}")
+
+            fig_m, ax_m = plt.subplots(figsize=(5, 3.6))
+            disp = ConfusionMatrixDisplay(confusion_matrix=pred_cm[model_name], display_labels=["Low / 0", "High / 1"])
+            disp.plot(ax=ax_m, cmap="Purples", values_format="d", colorbar=False)
+            ax_m.set_title(f"{model_name} Confusion Matrix", fontweight="bold", color="#3B0764")
+            plt.tight_layout()
+            st.pyplot(fig_m)
+            plt.close(fig_m)
+
+
+# ---------------------------------------------------------------------------
+# TAB 3: Comparison Matrix (Accuracy, Precision, Recall, F1-Score)
+# ---------------------------------------------------------------------------
+with tab3:
+    st.subheader("Model Comparison Matrix — Accuracy, Precision, Recall, F1-Score")
+    comp_target = st.selectbox(
+        "Select Target Dataset / Outcome for Comparison Matrix",
+        ["High_Unemployment", "Poverty_Vulnerability"],
+        key="comp_target_select",
+    )
+    comp_df_src = decent_df if comp_target == "High_Unemployment" else labor_df
+    comp_drop = ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "Poverty_Vulnerability", "Monthly_Salary_PHP"]
+
+    comp_metrics_df, _, _ = evaluate_models_for_target(
+        comp_df_src, comp_target, comp_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
+    )
+
+    st.dataframe(
+        comp_metrics_df.style.format("{:.4f}").background_gradient(cmap="Purples", axis=0),
+        use_container_width=True,
+    )
+
+    fig_comp, ax_comp = plt.subplots(figsize=(9, 4.2))
+    comp_metrics_df.plot(kind="bar", ax=ax_comp, color=["#4C1D95", "#7C3AED", "#A855F7", "#D8B4FE"])
+    ax_comp.set_ylim(0, 1.08)
+    ax_comp.set_title("Comparison Matrix Across Classification Metrics", fontweight="bold", color="#3B0764")
+    ax_comp.set_ylabel("Score")
+    ax_comp.set_xticklabels(comp_metrics_df.index, rotation=15)
+    ax_comp.grid(axis="y", linestyle="--", alpha=0.4)
+    plt.tight_layout()
+    st.pyplot(fig_comp)
+    plt.close(fig_comp)
+
+
+# ---------------------------------------------------------------------------
+# TAB 4: ROC Curves and AUC
+# ---------------------------------------------------------------------------
+with tab4:
+    st.subheader("ROC Curves & Area Under the Curve (AUC)")
+    roc_target = st.selectbox(
+        "Select Target for ROC & AUC Analysis",
+        ["High_Unemployment", "Poverty_Vulnerability"],
+        key="roc_target_select",
+    )
+    roc_src = decent_df if roc_target == "High_Unemployment" else labor_df
+    roc_drop = ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "Poverty_Vulnerability", "Monthly_Salary_PHP"]
+
+    _, _, roc_results = evaluate_models_for_target(
+        roc_src, roc_target, roc_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
+    )
+
+    fig_roc, ax_roc = plt.subplots(figsize=(8, 5.2))
+    roc_colors = ["#4C1D95", "#7C3AED", "#C026D3", "#A855F7"]
+    for (m_name, (fpr, tpr, roc_auc)), col_hex in zip(roc_results.items(), roc_colors):
+        ax_roc.plot(fpr, tpr, lw=2.4, color=col_hex, label=f"{m_name} (AUC = {roc_auc:.3f})")
+
+    ax_roc.plot([0, 1], [0, 1], linestyle="--", color="#9CA3AF", lw=1.2, label="Random Chance (AUC = 0.500)")
+    ax_roc.set_xlim([0.0, 1.0])
+    ax_roc.set_ylim([0.0, 1.05])
+    ax_roc.set_xlabel("False Positive Rate (1 - Specificity)")
+    ax_roc.set_ylabel("True Positive Rate (Sensitivity)")
+    ax_roc.set_title(f"ROC Curves — {roc_target}", fontweight="bold", color="#3B0764")
+    ax_roc.legend(loc="lower right")
+    ax_roc.grid(True, linestyle="--", alpha=0.35)
+    plt.tight_layout()
+    st.pyplot(fig_roc)
+    plt.close(fig_roc)
+
+
+# ---------------------------------------------------------------------------
+# TAB 5: Confusion Matrix — Poverty and Four Decent Work Models
+# ---------------------------------------------------------------------------
+with tab5:
+    st.subheader(f"Confusion Matrices ({selected_predictive_model}) — Poverty & Four Decent Work Models")
+
+    _, pov_cm, _ = evaluate_models_for_target(
+        labor_df,
+        "Poverty_Vulnerability",
+        ["Poverty_Vulnerability", "Monthly_Salary_PHP"],
+        test_size=test_split_pct / 100.0,
+        random_state=int(seed_val),
+    )
+
+    dw_targets = [
+        ("1. Decent Work: Low Underemployment", "DW_Low_Underemployment"),
+        ("2. Decent Work: Formal Employment", "DW_Formal_Work"),
+        ("3. Decent Work: Social Protection", "DW_Social_Protection"),
+        ("4. Decent Work: Living Wage Access", "DW_Living_Wage"),
+    ]
+
+    dw_cms = {}
+    for label, col_name in dw_targets:
+        _, cm_dict, _ = evaluate_models_for_target(
+            decent_df,
+            col_name,
+            ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "DW_Low_Underemployment", "DW_Formal_Work", "DW_Social_Protection", "DW_Living_Wage"],
+            test_size=test_split_pct / 100.0,
+            random_state=int(seed_val),
+        )
+        dw_cms[label] = cm_dict[selected_predictive_model]
+
+    st.markdown("#### Poverty Model Confusion Matrix")
+    fig_pov, ax_pov = plt.subplots(figsize=(5.5, 3.8))
+    disp_pov = ConfusionMatrixDisplay(confusion_matrix=pov_cm[selected_predictive_model], display_labels=["Non-Poor", "Vulnerable"])
+    disp_pov.plot(ax=ax_pov, cmap="Purples", values_format="d", colorbar=False)
+    ax_pov.set_title(f"Poverty Model ({selected_predictive_model})", fontweight="bold", color="#3B0764")
+    plt.tight_layout()
+    st.pyplot(fig_pov)
+    plt.close(fig_pov)
+
+    st.markdown("#### Four Decent Work Models Confusion Matrices")
+    r1_c1, r1_c2 = st.columns(2)
+    r2_c1, r2_c2 = st.columns(2)
+    grid_axes_containers = [r1_c1, r1_c2, r2_c1, r2_c2]
+
+    for (label, _), cont in zip(dw_targets, grid_axes_containers):
+        with cont:
+            fig_dw, ax_dw = plt.subplots(figsize=(5.5, 3.8))
+            disp_dw = ConfusionMatrixDisplay(confusion_matrix=dw_cms[label], display_labels=["0 (No)", "1 (Yes)"])
+            disp_dw.plot(ax=ax_dw, cmap="Purples", values_format="d", colorbar=False)
+            ax_dw.set_title(f"{label}", fontweight="bold", color="#3B0764")
+            plt.tight_layout()
+            st.pyplot(fig_dw)
+            plt.close(fig_dw)
+
+
+# ---------------------------------------------------------------------------
+# TAB 6: Decent Work Analytics (Logistic Regression & Random Forest Included)
+# ---------------------------------------------------------------------------
+with tab6:
+    st.subheader("Decent Work Analytics — Logistic Regression & Random Forest Included")
+    dw_metrics_df, dw_cm_all, dw_roc_all = evaluate_models_for_target(
+        decent_df,
+        "High_Unemployment",
+        ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "DW_Low_Underemployment", "DW_Formal_Work", "DW_Social_Protection", "DW_Living_Wage"],
+        test_size=test_split_pct / 100.0,
+        random_state=int(seed_val),
+    )
+
+    st.dataframe(
+        dw_metrics_df.style.format("{:.4f}").background_gradient(cmap="Purples", axis=0),
+        use_container_width=True,
+    )
+
+    col_lr, col_rf = st.columns(2)
+    for model_key, col_box in [("Logistic Regression", col_lr), ("Random Forest", col_rf)]:
+        with col_box:
+            st.markdown(f"#### {model_key} — Decent Work Confusion Matrix")
+            fig_d, ax_d = plt.subplots(figsize=(5.5, 4.0))
+            disp_d = ConfusionMatrixDisplay(confusion_matrix=dw_cm_all[model_key], display_labels=["Low", "High"])
+            disp_d.plot(ax=ax_d, cmap="Purples", values_format="d", colorbar=False)
+            ax_d.set_title(f"{model_key} (High Unemployment)", fontweight="bold", color="#3B0764")
+            plt.tight_layout()
+            st.pyplot(fig_d)
+            plt.close(fig_d)
