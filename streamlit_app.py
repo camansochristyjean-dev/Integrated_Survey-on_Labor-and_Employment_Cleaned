@@ -576,6 +576,7 @@ PAGES = [
     "ROC Curves & AUC",
     "Confusion Matrix",
     "Decent Work Analytics",
+    "Dataset",
 ]
 
 if "active_page" not in st.session_state:
@@ -1053,6 +1054,47 @@ elif active_page == "Decent Work Analytics":
             plt.tight_layout()
             st.pyplot(fig_d)
             plt.close(fig_d)
+
+
+# ---------------------------------------------------------------------------
+# PAGE 7: Dataset Explorer (Separate Page)
+# ---------------------------------------------------------------------------
+elif active_page == "Dataset":
+    st.subheader("Page 7: Dataset Explorer — Labor Survey & Decent Work Datasets")
+
+    ds_choice = st.radio(
+        "Select Dataset to Inspect",
+        ["Labor Survey Dataset", "Decent Work Dataset"],
+        horizontal=True,
+        key="dataset_page_choice",
+    )
+
+    active_ds = labor_df if ds_choice == "Labor Survey Dataset" else decent_df
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Total Rows", f"{active_ds.shape[0]:,}")
+    m2.metric("Total Columns", f"{active_ds.shape[1]:,}")
+    m3.metric("Missing Values", f"{int(active_ds.isna().sum().sum()):,}")
+
+    max_rows = st.slider(
+        "Rows to Display",
+        min_value=5,
+        max_value=min(200, max(10, len(active_ds))),
+        value=min(25, len(active_ds)),
+        step=5,
+        key="dataset_page_rows_slider",
+    )
+
+    st.dataframe(active_ds.head(max_rows), use_container_width=True, hide_index=True)
+
+    csv_bytes = active_ds.to_csv(index=False).encode("utf-8")
+    st.download_button(
+        label=f"Download {ds_choice} (CSV)",
+        data=csv_bytes,
+        file_name=f"{ds_choice.lower().replace(' ', '_')}.csv",
+        mime="text/csv",
+        key="download_dataset_page_csv",
+    )
 
 if st.session_state.reset_scroll:
     st.session_state.reset_scroll = False
