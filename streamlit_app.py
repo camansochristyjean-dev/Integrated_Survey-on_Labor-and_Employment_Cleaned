@@ -823,4 +823,3 @@ with tab6:
             plt.tight_layout()
             st.pyplot(fig_d)
             plt.close(fig_d)
-```[cite: 51]
