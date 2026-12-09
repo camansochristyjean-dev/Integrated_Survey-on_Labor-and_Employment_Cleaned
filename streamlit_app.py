@@ -26,6 +26,7 @@ from sklearn.metrics import (
     ConfusionMatrixDisplay,
     roc_curve,
     auc,
+    classification_report,
 )
 
 # ---------------------------------------------------------------------------
@@ -42,43 +43,50 @@ PURPLE_PALETTE = ["#5B21B6", "#7C3AED", "#9333EA", "#A855F7", "#C084FC", "#DDD6F
 plt.rcParams["axes.facecolor"] = "#FFFFFF"
 plt.rcParams["figure.facecolor"] = "#FAF5FF"
 plt.rcParams["axes.edgecolor"] = "#C4B5FD"
-plt.rcParams["axes.labelcolor"] = "#3B0764"
-plt.rcParams["xtick.color"] = "#3B0764"
-plt.rcParams["ytick.color"] = "#3B0764"
-plt.rcParams["text.color"] = "#2E1065"
+plt.rcParams["axes.labelcolor"] = "#000000"
+plt.rcParams["xtick.color"] = "#000000"
+plt.rcParams["ytick.color"] = "#000000"
+plt.rcParams["text.color"] = "#000000"
 
 st.markdown(
     """
     <style>
         .stApp {
             background: linear-gradient(180deg, #FAF5FF 0%, #F3E8FF 100%);
-            color: #2E1065;
+            color: #000000;
+        }
+        .stApp p, .stApp span, .stApp label, .stApp div, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
+            color: #000000;
         }
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #4C1D95 0%, #5B21B6 100%);
+            background: linear-gradient(180deg, #EDE9FE 0%, #DDD6FE 100%);
         }
         [data-testid="stSidebar"] * {
-            color: #F5F3FF !important;
+            color: #000000 !important;
         }
+        .stButton > button,
         [data-testid="stSidebar"] .stButton > button {
             width: 100%;
             border-radius: 10px;
             padding: 0.55rem 0.9rem;
-            font-weight: 600;
+            font-weight: 700;
             text-align: center;
-            border: 1px solid #C4B5FD;
+            border: 1.5px solid #000000;
             background-color: #FFFFFF;
-            color: #4C1D95 !important;
+            color: #000000 !important;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
             margin-bottom: 0.25rem;
+            cursor: pointer;
         }
+        .stButton > button:hover,
         [data-testid="stSidebar"] .stButton > button:hover {
-            background-color: #EDE9FE;
-            color: #3B0764 !important;
+            background-color: #E9D5FF;
+            color: #000000 !important;
+            border-color: #000000;
         }
         .purple-banner {
             background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 55%, #9333EA 100%);
-            color: #FFFFFF;
+            color: #000000;
             padding: 1.4rem 1.6rem;
             border-radius: 16px;
             box-shadow: 0 8px 24px rgba(91, 33, 182, 0.20);
@@ -88,17 +96,18 @@ st.markdown(
             margin: 0;
             font-size: clamp(1.35rem, 2.6vw, 2.15rem);
             font-weight: 700;
-            color: #FFFFFF;
+            color: #000000;
         }
         .purple-banner p {
             margin: 0.4rem 0 0 0;
             font-size: clamp(0.88rem, 1.3vw, 1.02rem);
-            color: #EDE9FE;
+            color: #000000;
+            font-weight: 500;
         }
         .kpi-card {
             background: #FFFFFF;
-            border: 1px solid #DDD6FE;
-            border-left: 5px solid #7C3AED;
+            border: 1px solid #C4B5FD;
+            border-left: 5px solid #000000;
             border-radius: 12px;
             padding: 0.9rem 1.1rem;
             box-shadow: 0 3px 12px rgba(109, 40, 217, 0.08);
@@ -106,15 +115,15 @@ st.markdown(
         }
         .kpi-label {
             font-size: 0.78rem;
-            font-weight: 600;
+            font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            color: #6D28D9;
+            color: #000000;
         }
         .kpi-value {
             font-size: 1.45rem;
             font-weight: 700;
-            color: #2E1065;
+            color: #000000;
             margin-top: 0.15rem;
         }
         @media (max-width: 768px) {
@@ -214,7 +223,11 @@ def _build_fallback_labor_df() -> pd.DataFrame:
         9000,
         45000,
     ).round(-2).astype(int)
-    sss_vals = np.where(salaries_num >= 15000, rng.choice(["Yes", "No"], size=n, p=[0.82, 0.18]), rng.choice(["Yes", "No"], size=n, p=[0.35, 0.65]))
+    sss_vals = np.where(
+        salaries_num >= 15000,
+        rng.choice(["Yes", "No"], size=n, p=[0.82, 0.18]),
+        rng.choice(["Yes", "No"], size=n, p=[0.35, 0.65]),
+    )
     train_vals = rng.choice(["Yes", "No"], size=n, p=[0.58, 0.42])
 
     return pd.DataFrame(
@@ -306,6 +319,13 @@ def load_datasets():
         labor_df["Poverty_Vulnerability"] = (
             labor_df["Monthly_Salary_Cleaned"] <= salary_median
         ).astype(int)
+
+    if "Received_Training" in labor_df.columns:
+        labor_df["Training_Binary"] = (
+            labor_df["Received_Training"].astype(str).str.strip().str.lower().eq("yes").astype(int)
+        )
+    else:
+        labor_df["Training_Binary"] = (labor_df["Monthly_Salary_Cleaned"] >= salary_median).astype(int)
 
     decent_csv = _download_extract_find_csv(
         DECENT_ZIP_URL,
@@ -441,6 +461,7 @@ def evaluate_models_for_target(
     rows = []
     roc_data = {}
     cm_data = {}
+    reports_data = {}
 
     for name, clf in models.items():
         clf.fit(X_train, y_train)
@@ -469,6 +490,7 @@ def evaluate_models_for_target(
         )
 
         cm_data[name] = confusion_matrix(y_test, y_pred, labels=[0, 1])
+        reports_data[name] = classification_report(y_test, y_pred, zero_division=0)
 
         if len(np.unique(y_test)) > 1:
             fpr, tpr, _ = roc_curve(y_test, y_score)
@@ -478,7 +500,7 @@ def evaluate_models_for_target(
         roc_data[name] = (fpr, tpr, roc_auc)
 
     metrics_df = pd.DataFrame(rows).set_index("Model")
-    return metrics_df, cm_data, roc_data
+    return metrics_df, cm_data, roc_data, reports_data
 
 
 # ---------------------------------------------------------------------------
@@ -496,7 +518,7 @@ st.markdown(
 
 labor_df, decent_df = load_datasets()
 
-# Sidebar Controls & Vertical Navigation Buttons
+# Sidebar Controls & Functional Vertical Navigation Buttons
 st.sidebar.markdown("## Integrated_Survey on_Labor and_Employment")
 st.sidebar.markdown("### Analytics Controls")
 test_split_pct = st.sidebar.slider("Test Set Ratio (%)", min_value=15, max_value=40, value=20, step=5)
@@ -505,6 +527,11 @@ selected_predictive_model = "Gaussian Naive Bayes"
 
 if "active_tab" not in st.session_state:
     st.session_state.active_tab = "Descriptive Analytics"
+
+
+def _set_active_tab(tab_name: str):
+    st.session_state.active_tab = tab_name
+
 
 st.sidebar.markdown("### Navigation")
 nav_buttons = [
@@ -516,8 +543,13 @@ nav_buttons = [
     "Decent Work Analytics",
 ]
 for nav_label in nav_buttons:
-    if st.sidebar.button(nav_label, key=f"nav_btn_{nav_label}", use_container_width=True):
-        st.session_state.active_tab = nav_label
+    st.sidebar.button(
+        nav_label,
+        key=f"nav_btn_{nav_label}",
+        use_container_width=True,
+        on_click=_set_active_tab,
+        args=(nav_label,),
+    )
 
 active_tab = st.session_state.active_tab
 
@@ -546,13 +578,17 @@ with k4:
         unsafe_allow_html=True,
     )
 
+
 class _SectionCtx:
     def __init__(self, active: bool):
         self.active = active
+
     def __enter__(self):
         return self
+
     def __exit__(self, exc_type, exc_val, exc_tb):
         return False
+
 
 tab1 = _SectionCtx(active_tab == "Descriptive Analytics")
 tab2 = _SectionCtx(active_tab == "Predictive Analytics")
@@ -585,9 +621,9 @@ with tab1:
                 palette=PURPLE_PALETTE * 2,
                 ax=ax_bar,
             )
-            ax_bar.set_title("Mean Unemployment Rate by Region", fontweight="bold", color="#3B0764")
-            ax_bar.set_xlabel("Mean Unemployment Rate (%)")
-            ax_bar.set_ylabel("Region")
+            ax_bar.set_title("Mean Unemployment Rate by Region", fontweight="bold", color="#000000")
+            ax_bar.set_xlabel("Mean Unemployment Rate (%)", color="#000000")
+            ax_bar.set_ylabel("Region", color="#000000")
         else:
             city_counts = labor_df["City_Municipality"].value_counts().sort_index()
             sns.barplot(
@@ -596,9 +632,9 @@ with tab1:
                 palette=PURPLE_PALETTE * 2,
                 ax=ax_bar,
             )
-            ax_bar.set_title("Respondents by City / Municipality Zone", fontweight="bold", color="#3B0764")
-            ax_bar.set_xlabel("City / Municipality")
-            ax_bar.set_ylabel("Respondent Count")
+            ax_bar.set_title("Respondents by City / Municipality Zone", fontweight="bold", color="#000000")
+            ax_bar.set_xlabel("City / Municipality", color="#000000")
+            ax_bar.set_ylabel("Respondent Count", color="#000000")
         ax_bar.grid(axis="x", linestyle="--", alpha=0.4)
         plt.tight_layout()
         st.pyplot(fig_bar)
@@ -621,7 +657,9 @@ with tab1:
         for t in autotexts:
             t.set_color("#FFFFFF")
             t.set_fontweight("bold")
-        ax_donut.set_title(f"Distribution by {donut_col.replace('_', ' ')}", fontweight="bold", color="#3B0764")
+        for lbl in texts:
+            lbl.set_color("#000000")
+        ax_donut.set_title(f"Distribution by {donut_col.replace('_', ' ')}", fontweight="bold", color="#000000")
         plt.tight_layout()
         st.pyplot(fig_donut)
         plt.close(fig_donut)
@@ -640,9 +678,9 @@ with tab1:
         edgecolor="#FFFFFF",
         ax=ax_scat,
     )
-    ax_scat.set_title("Scatterplot of Monthly Salary (PHP) vs. Age", fontweight="bold", color="#3B0764")
-    ax_scat.set_xlabel("Age")
-    ax_scat.set_ylabel("Monthly Salary (PHP)")
+    ax_scat.set_title("Scatterplot of Monthly Salary (PHP) vs. Age", fontweight="bold", color="#000000")
+    ax_scat.set_xlabel("Age", color="#000000")
+    ax_scat.set_ylabel("Monthly Salary (PHP)", color="#000000")
     ax_scat.grid(True, linestyle="--", alpha=0.4)
     plt.tight_layout()
     st.pyplot(fig_scat)
@@ -650,40 +688,73 @@ with tab1:
 
 
 # ---------------------------------------------------------------------------
-# TAB 2: Predictive Analytics (Gaussian Naive Bayes & Decision Tree)
+# TAB 2: Predictive Analytics (Gaussian Naive Bayes & Decision Tree — Colab Flow)
 # ---------------------------------------------------------------------------
 with tab2:
     st.subheader("Predictive Analytics — Gaussian Naive Bayes & Decision Tree")
+
+    if "run_pred_analysis" not in st.session_state:
+        st.session_state.run_pred_analysis = True
+
     pred_target = st.selectbox(
         "Select Target Outcome for Predictive Analytics",
-        ["High_Unemployment", "Poverty_Vulnerability"],
+        ["Training_Binary", "Poverty_Vulnerability", "High_Unemployment"],
         key="pred_target_select",
     )
-    src_df = decent_df if pred_target == "High_Unemployment" else labor_df
-    drop_list = ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "Poverty_Vulnerability", "Monthly_Salary_PHP"]
 
-    pred_metrics_df, pred_cm, pred_roc = evaluate_models_for_target(
-        src_df, pred_target, drop_list, test_size=test_split_pct / 100.0, random_state=int(seed_val)
-    )
+    if st.button("Run Predictive Analytics", key="btn_run_predictive_analytics"):
+        st.session_state.run_pred_analysis = True
+        st.rerun()
 
-    c_gnb, c_dt = st.columns(2)
-    for model_name, container in [("Gaussian Naive Bayes", c_gnb), ("Decision Tree", c_dt)]:
-        with container:
-            st.markdown(f"#### {model_name}")
-            row = pred_metrics_df.loc[model_name]
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Accuracy", f"{row['Accuracy']:.4f}")
-            m2.metric("Precision", f"{row['Precision']:.4f}")
-            m3.metric("Recall", f"{row['Recall']:.4f}")
-            m4.metric("F1-Score", f"{row['F1-Score']:.4f}")
+    if st.session_state.run_pred_analysis:
+        if pred_target == "High_Unemployment":
+            src_df = decent_df
+            drop_list = [
+                "High_Unemployment",
+                "Unemployment Rate",
+                "Employment Rate ",
+                "DW_Low_Underemployment",
+                "DW_Formal_Work",
+                "DW_Social_Protection",
+                "DW_Living_Wage",
+            ]
+        else:
+            src_df = labor_df
+            drop_list = [
+                "Poverty_Vulnerability",
+                "Training_Binary",
+                "Received_Training",
+                "Monthly_Salary_PHP",
+            ]
 
-            fig_m, ax_m = plt.subplots(figsize=(5, 3.6))
-            disp = ConfusionMatrixDisplay(confusion_matrix=pred_cm[model_name], display_labels=["Low / 0", "High / 1"])
-            disp.plot(ax=ax_m, cmap="Purples", values_format="d", colorbar=False)
-            ax_m.set_title(f"{model_name} Confusion Matrix", fontweight="bold", color="#3B0764")
-            plt.tight_layout()
-            st.pyplot(fig_m)
-            plt.close(fig_m)
+        pred_metrics_df, pred_cm, pred_roc, pred_reports = evaluate_models_for_target(
+            src_df, pred_target, drop_list, test_size=test_split_pct / 100.0, random_state=int(seed_val)
+        )
+
+        c_gnb, c_dt = st.columns(2)
+        for model_name, container in [("Gaussian Naive Bayes", c_gnb), ("Decision Tree", c_dt)]:
+            with container:
+                st.markdown(f"#### {model_name} (Predicting {pred_target})")
+                row = pred_metrics_df.loc[model_name]
+                m1, m2, m3, m4 = st.columns(4)
+                m1.metric("Accuracy", f"{row['Accuracy']:.4f}")
+                m2.metric("Precision", f"{row['Precision']:.4f}")
+                m3.metric("Recall", f"{row['Recall']:.4f}")
+                m4.metric("F1-Score", f"{row['F1-Score']:.4f}")
+
+                st.text(f"=== {model_name} Classification Report ===")
+                st.code(pred_reports[model_name], language="text")
+
+                fig_m, ax_m = plt.subplots(figsize=(5, 3.6))
+                disp = ConfusionMatrixDisplay(
+                    confusion_matrix=pred_cm[model_name],
+                    display_labels=["0 (No / Low)", "1 (Yes / High)"],
+                )
+                disp.plot(ax=ax_m, cmap="Purples", values_format="d", colorbar=False)
+                ax_m.set_title(f"{model_name} Confusion Matrix", fontweight="bold", color="#000000")
+                plt.tight_layout()
+                st.pyplot(fig_m)
+                plt.close(fig_m)
 
 
 # ---------------------------------------------------------------------------
@@ -693,13 +764,30 @@ with tab3:
     st.subheader("Model Comparison Matrix — Accuracy, Precision, Recall, F1-Score")
     comp_target = st.selectbox(
         "Select Target Dataset / Outcome for Comparison Matrix",
-        ["High_Unemployment", "Poverty_Vulnerability"],
+        ["High_Unemployment", "Poverty_Vulnerability", "Training_Binary"],
         key="comp_target_select",
     )
-    comp_df_src = decent_df if comp_target == "High_Unemployment" else labor_df
-    comp_drop = ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "Poverty_Vulnerability", "Monthly_Salary_PHP"]
+    if comp_target == "High_Unemployment":
+        comp_df_src = decent_df
+        comp_drop = [
+            "High_Unemployment",
+            "Unemployment Rate",
+            "Employment Rate ",
+            "DW_Low_Underemployment",
+            "DW_Formal_Work",
+            "DW_Social_Protection",
+            "DW_Living_Wage",
+        ]
+    else:
+        comp_df_src = labor_df
+        comp_drop = [
+            "Poverty_Vulnerability",
+            "Training_Binary",
+            "Received_Training",
+            "Monthly_Salary_PHP",
+        ]
 
-    comp_metrics_df, _, _ = evaluate_models_for_target(
+    comp_metrics_df, _, _, _ = evaluate_models_for_target(
         comp_df_src, comp_target, comp_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
     )
 
@@ -711,8 +799,8 @@ with tab3:
     fig_comp, ax_comp = plt.subplots(figsize=(9, 4.2))
     comp_metrics_df.plot(kind="bar", ax=ax_comp, color=["#4C1D95", "#7C3AED", "#A855F7", "#D8B4FE"])
     ax_comp.set_ylim(0, 1.08)
-    ax_comp.set_title("Comparison Matrix Across Classification Metrics", fontweight="bold", color="#3B0764")
-    ax_comp.set_ylabel("Score")
+    ax_comp.set_title("Comparison Matrix Across Classification Metrics", fontweight="bold", color="#000000")
+    ax_comp.set_ylabel("Score", color="#000000")
     ax_comp.set_xticklabels(comp_metrics_df.index, rotation=15)
     ax_comp.grid(axis="y", linestyle="--", alpha=0.4)
     plt.tight_layout()
@@ -727,13 +815,30 @@ with tab4:
     st.subheader("ROC Curves & Area Under the Curve (AUC)")
     roc_target = st.selectbox(
         "Select Target for ROC & AUC Analysis",
-        ["High_Unemployment", "Poverty_Vulnerability"],
+        ["High_Unemployment", "Poverty_Vulnerability", "Training_Binary"],
         key="roc_target_select",
     )
-    roc_src = decent_df if roc_target == "High_Unemployment" else labor_df
-    roc_drop = ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "Poverty_Vulnerability", "Monthly_Salary_PHP"]
+    if roc_target == "High_Unemployment":
+        roc_src = decent_df
+        roc_drop = [
+            "High_Unemployment",
+            "Unemployment Rate",
+            "Employment Rate ",
+            "DW_Low_Underemployment",
+            "DW_Formal_Work",
+            "DW_Social_Protection",
+            "DW_Living_Wage",
+        ]
+    else:
+        roc_src = labor_df
+        roc_drop = [
+            "Poverty_Vulnerability",
+            "Training_Binary",
+            "Received_Training",
+            "Monthly_Salary_PHP",
+        ]
 
-    _, _, roc_results = evaluate_models_for_target(
+    _, _, roc_results, _ = evaluate_models_for_target(
         roc_src, roc_target, roc_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
     )
 
@@ -745,9 +850,9 @@ with tab4:
     ax_roc.plot([0, 1], [0, 1], linestyle="--", color="#9CA3AF", lw=1.2, label="Random Chance (AUC = 0.500)")
     ax_roc.set_xlim([0.0, 1.0])
     ax_roc.set_ylim([0.0, 1.05])
-    ax_roc.set_xlabel("False Positive Rate (1 - Specificity)")
-    ax_roc.set_ylabel("True Positive Rate (Sensitivity)")
-    ax_roc.set_title(f"ROC Curves — {roc_target}", fontweight="bold", color="#3B0764")
+    ax_roc.set_xlabel("False Positive Rate (1 - Specificity)", color="#000000")
+    ax_roc.set_ylabel("True Positive Rate (Sensitivity)", color="#000000")
+    ax_roc.set_title(f"ROC Curves — {roc_target}", fontweight="bold", color="#000000")
     ax_roc.legend(loc="lower right")
     ax_roc.grid(True, linestyle="--", alpha=0.35)
     plt.tight_layout()
@@ -761,7 +866,7 @@ with tab4:
 with tab5:
     st.subheader(f"Confusion Matrices ({selected_predictive_model}) — Poverty & Four Decent Work Models")
 
-    _, pov_cm, _ = evaluate_models_for_target(
+    _, pov_cm, _, _ = evaluate_models_for_target(
         labor_df,
         "Poverty_Vulnerability",
         ["Poverty_Vulnerability", "Monthly_Salary_PHP"],
@@ -778,10 +883,18 @@ with tab5:
 
     dw_cms = {}
     for label, col_name in dw_targets:
-        _, cm_dict, _ = evaluate_models_for_target(
+        _, cm_dict, _, _ = evaluate_models_for_target(
             decent_df,
             col_name,
-            ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "DW_Low_Underemployment", "DW_Formal_Work", "DW_Social_Protection", "DW_Living_Wage"],
+            [
+                "High_Unemployment",
+                "Unemployment Rate",
+                "Employment Rate ",
+                "DW_Low_Underemployment",
+                "DW_Formal_Work",
+                "DW_Social_Protection",
+                "DW_Living_Wage",
+            ],
             test_size=test_split_pct / 100.0,
             random_state=int(seed_val),
         )
@@ -789,9 +902,12 @@ with tab5:
 
     st.markdown("#### Poverty Model Confusion Matrix")
     fig_pov, ax_pov = plt.subplots(figsize=(5.5, 3.8))
-    disp_pov = ConfusionMatrixDisplay(confusion_matrix=pov_cm[selected_predictive_model], display_labels=["Non-Poor", "Vulnerable"])
+    disp_pov = ConfusionMatrixDisplay(
+        confusion_matrix=pov_cm[selected_predictive_model],
+        display_labels=["Non-Poor", "Vulnerable"],
+    )
     disp_pov.plot(ax=ax_pov, cmap="Purples", values_format="d", colorbar=False)
-    ax_pov.set_title(f"Poverty Model ({selected_predictive_model})", fontweight="bold", color="#3B0764")
+    ax_pov.set_title(f"Poverty Model ({selected_predictive_model})", fontweight="bold", color="#000000")
     plt.tight_layout()
     st.pyplot(fig_pov)
     plt.close(fig_pov)
@@ -804,9 +920,12 @@ with tab5:
     for (label, _), cont in zip(dw_targets, grid_axes_containers):
         with cont:
             fig_dw, ax_dw = plt.subplots(figsize=(5.5, 3.8))
-            disp_dw = ConfusionMatrixDisplay(confusion_matrix=dw_cms[label], display_labels=["0 (No)", "1 (Yes)"])
+            disp_dw = ConfusionMatrixDisplay(
+                confusion_matrix=dw_cms[label],
+                display_labels=["0 (No)", "1 (Yes)"],
+            )
             disp_dw.plot(ax=ax_dw, cmap="Purples", values_format="d", colorbar=False)
-            ax_dw.set_title(f"{label}", fontweight="bold", color="#3B0764")
+            ax_dw.set_title(f"{label}", fontweight="bold", color="#000000")
             plt.tight_layout()
             st.pyplot(fig_dw)
             plt.close(fig_dw)
@@ -817,10 +936,18 @@ with tab5:
 # ---------------------------------------------------------------------------
 with tab6:
     st.subheader("Decent Work Analytics — Logistic Regression & Random Forest Included")
-    dw_metrics_df, dw_cm_all, dw_roc_all = evaluate_models_for_target(
+    dw_metrics_df, dw_cm_all, dw_roc_all, _ = evaluate_models_for_target(
         decent_df,
         "High_Unemployment",
-        ["High_Unemployment", "Unemployment Rate", "Employment Rate ", "DW_Low_Underemployment", "DW_Formal_Work", "DW_Social_Protection", "DW_Living_Wage"],
+        [
+            "High_Unemployment",
+            "Unemployment Rate",
+            "Employment Rate ",
+            "DW_Low_Underemployment",
+            "DW_Formal_Work",
+            "DW_Social_Protection",
+            "DW_Living_Wage",
+        ],
         test_size=test_split_pct / 100.0,
         random_state=int(seed_val),
     )
@@ -835,9 +962,12 @@ with tab6:
         with col_box:
             st.markdown(f"#### {model_key} — Decent Work Confusion Matrix")
             fig_d, ax_d = plt.subplots(figsize=(5.5, 4.0))
-            disp_d = ConfusionMatrixDisplay(confusion_matrix=dw_cm_all[model_key], display_labels=["Low", "High"])
+            disp_d = ConfusionMatrixDisplay(
+                confusion_matrix=dw_cm_all[model_key],
+                display_labels=["Low", "High"],
+            )
             disp_d.plot(ax=ax_d, cmap="Purples", values_format="d", colorbar=False)
-            ax_d.set_title(f"{model_key} (High Unemployment)", fontweight="bold", color="#3B0764")
+            ax_d.set_title(f"{model_key} (High Unemployment)", fontweight="bold", color="#000000")
             plt.tight_layout()
             st.pyplot(fig_d)
             plt.close(fig_d)
