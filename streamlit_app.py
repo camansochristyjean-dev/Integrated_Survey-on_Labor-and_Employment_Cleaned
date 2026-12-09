@@ -33,7 +33,7 @@ from sklearn.metrics import (
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="Decent Work & Poverty Analytics — Purple Suite",
-    page_icon="💜",
+    page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -276,7 +276,6 @@ def load_datasets():
     else:
         labor_df["Monthly_Salary_Cleaned"] = 16000.0
 
-    # Derive Poverty / Low-Income Proxy Target (below median salary or lack of social protection)
     salary_median = labor_df["Monthly_Salary_Cleaned"].median()
     has_sp = (
         labor_df.get("With_SSS_PhilHealth_PagIBIG", pd.Series(["Yes"] * len(labor_df)))
@@ -302,7 +301,6 @@ def load_datasets():
     else:
         decent_df = _build_fallback_decent_df()
 
-    # Ensure numeric columns exist for Decent Work targets
     numeric_cols = decent_df.select_dtypes(include=[np.number]).columns.tolist()
     if "Unemployment Rate" not in decent_df.columns and numeric_cols:
         decent_df["Unemployment Rate"] = decent_df[numeric_cols[0]]
@@ -320,7 +318,6 @@ def load_datasets():
         decent_df["Unemployment Rate"] > median_unemployment
     ).astype(int)
 
-    # Four Decent Work binary targets for multi-model confusion matrices
     if "Underemployment_Rate" in decent_df.columns:
         decent_df["DW_Low_Underemployment"] = (
             pd.to_numeric(decent_df["Underemployment_Rate"], errors="coerce").fillna(12.0)
@@ -474,8 +471,8 @@ def evaluate_models_for_target(
 st.markdown(
     """
     <div class="purple-banner">
-        <h1>💜 Decent Work &amp; Poverty Analytics — Web &amp; Mobile Application</h1>
-        <p>Descriptive Analytics • Predictive &amp; Decent Work Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • ROC &amp; AUC • Confusion Matrices</p>
+        <h1>Integrated_Survey on_Labor and_Employment</h1>
+        <p>Descriptive Analytics • Predictive & Decent Work Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • ROC & AUC • Confusion Matrices</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -483,13 +480,27 @@ st.markdown(
 
 labor_df, decent_df = load_datasets()
 
-# Sidebar Controls
-st.sidebar.markdown("## 💜 Purple Analytics Controls")
+# Sidebar Controls & Vertical Navigation
+st.sidebar.markdown("## Integrated_Survey on_Labor and_Employment")
+st.sidebar.markdown("### Analytics Controls")
 test_split_pct = st.sidebar.slider("Test Set Ratio (%)", min_value=15, max_value=40, value=20, step=5)
 seed_val = st.sidebar.number_input("Random Seed", min_value=1, max_value=999, value=42, step=1)
 selected_predictive_model = st.sidebar.selectbox(
     "Model for Confusion Matrix / ROC Focus",
     ["Gaussian Naive Bayes", "Decision Tree", "Logistic Regression", "Random Forest"],
+)
+st.sidebar.markdown("### Navigation")
+active_tab = st.sidebar.radio(
+    "Sections",
+    [
+        "Descriptive Analytics",
+        "Predictive Analytics",
+        "Comparison Matrix",
+        "ROC Curves & AUC",
+        "Confusion Matrix",
+        "Decent Work Analytics",
+    ],
+    label_visibility="collapsed",
 )
 
 # Top KPI Summary Row
@@ -517,17 +528,20 @@ with k4:
         unsafe_allow_html=True,
     )
 
-# Navigation Tabs
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
-    [
-        "📊 Descriptive Analytics",
-        "🤖 Predictive Analytics",
-        "📋 Comparison Matrix",
-        "📈 ROC Curves & AUC",
-        "🧮 Confusion Matrix",
-        "💼 Decent Work Analytics",
-    ]
-)
+class _SectionCtx:
+    def __init__(self, active: bool):
+        self.active = active
+    def __enter__(self):
+        return self
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        return False
+
+tab1 = _SectionCtx(active_tab == "Descriptive Analytics")
+tab2 = _SectionCtx(active_tab == "Predictive Analytics")
+tab3 = _SectionCtx(active_tab == "Comparison Matrix")
+tab4 = _SectionCtx(active_tab == "ROC Curves & AUC")
+tab5 = _SectionCtx(active_tab == "Confusion Matrix")
+tab6 = _SectionCtx(active_tab == "Decent Work Analytics")
 
 # ---------------------------------------------------------------------------
 # TAB 1: Descriptive Analytics (Regional Bar Chart, Donut Chart, Scatter Plot)
@@ -537,7 +551,6 @@ with tab1:
 
     col_a, col_b = st.columns(2)
 
-    # 1. Regional Bar Chart
     with col_a:
         st.markdown("#### Regional Bar Chart")
         fig_bar, ax_bar = plt.subplots(figsize=(7, 4.5))
@@ -573,7 +586,6 @@ with tab1:
         st.pyplot(fig_bar)
         plt.close(fig_bar)
 
-    # 2. Donut Chart
     with col_b:
         st.markdown("#### Donut Chart")
         fig_donut, ax_donut = plt.subplots(figsize=(7, 4.5))
@@ -596,7 +608,6 @@ with tab1:
         st.pyplot(fig_donut)
         plt.close(fig_donut)
 
-    # 3. Scatter Plot
     st.markdown("#### Scatter Plot: Age vs. Monthly Salary (PHP)")
     fig_scat, ax_scat = plt.subplots(figsize=(11, 4.5))
     hue_col = "Sex" if "Sex" in labor_df.columns else None
@@ -812,3 +823,4 @@ with tab6:
             plt.tight_layout()
             st.pyplot(fig_d)
             plt.close(fig_d)
+```[cite: 51]
