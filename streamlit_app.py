@@ -136,12 +136,6 @@ st.markdown(
             color: #000000;
             margin-top: 0.15rem;
         }
-        .section-anchor {
-            display: block;
-            position: relative;
-            top: -16px;
-            visibility: hidden;
-        }
         @media (max-width: 768px) {
             .purple-banner {
                 padding: 1rem;
@@ -519,17 +513,21 @@ def evaluate_models_for_target(
     return metrics_df, cm_data, roc_data, reports_data
 
 
-def _scroll_to_anchor(anchor_id: str):
+def _scroll_to_top():
     components.html(
-        f"""
+        """
         <script>
-            (function() {{
-                const doc = window.parent ? window.parent.document : document;
-                const el = doc.getElementById("{anchor_id}");
-                if (el) {{
-                    el.scrollIntoView({{ behavior: "smooth", block: "start" }});
-                }}
-            }})();
+            (function() {
+                const win = window.parent || window;
+                const doc = win.document;
+                const main = doc.querySelector('[data-testid="stAppViewContainer"]') || doc.querySelector('.main');
+                if (main && typeof main.scrollTo === 'function') {
+                    main.scrollTo({ top: 0, behavior: 'instant' });
+                }
+                if (win && typeof win.scrollTo === 'function') {
+                    win.scrollTo({ top: 0, behavior: 'instant' });
+                }
+            })();
         </script>
         """,
         height=0,
@@ -551,46 +549,46 @@ st.markdown(
 
 labor_df, decent_df = load_datasets()
 
-# Sidebar Controls & Clickable Vertical Navigation Buttons
+# Sidebar Controls & Separate-Page Vertical Navigation Buttons
 st.sidebar.markdown("## Integrated_Survey on_Labor and_Employment")
 st.sidebar.markdown("### Analytics Controls")
 test_split_pct = st.sidebar.slider("Test Set Ratio (%)", min_value=15, max_value=40, value=20, step=5)
 seed_val = 42
 selected_predictive_model = "Gaussian Naive Bayes"
 
-SECTION_ANCHORS = {
-    "Descriptive Analytics": "section-descriptive-analytics",
-    "Predictive Analytics": "section-predictive-analytics",
-    "Comparison Matrix": "section-comparison-matrix",
-    "ROC Curves & AUC": "section-roc-curves-auc",
-    "Confusion Matrix": "section-confusion-matrix",
-    "Decent Work Analytics": "section-decent-work-analytics",
-}
+PAGES = [
+    "Descriptive Analytics",
+    "Predictive Analytics",
+    "Comparison Matrix",
+    "ROC Curves & AUC",
+    "Confusion Matrix",
+    "Decent Work Analytics",
+]
 
-if "active_tab" not in st.session_state:
-    st.session_state.active_tab = "Descriptive Analytics"
-if "scroll_target" not in st.session_state:
-    st.session_state.scroll_target = None
-
-
-def _select_nav_section(tab_name: str):
-    st.session_state.active_tab = tab_name
-    st.session_state.scroll_target = SECTION_ANCHORS.get(tab_name)
+if "active_page" not in st.session_state:
+    st.session_state.active_page = "Descriptive Analytics"
+if "reset_scroll" not in st.session_state:
+    st.session_state.reset_scroll = False
 
 
-st.sidebar.markdown("### Navigation")
-nav_buttons = list(SECTION_ANCHORS.keys())
-for nav_label in nav_buttons:
-    btn_prefix = "▶ " if st.session_state.active_tab == nav_label else ""
+def _open_separate_page(page_name: str):
+    st.session_state.active_page = page_name
+    st.session_state.reset_scroll = True
+
+
+st.sidebar.markdown("### Navigation (Separate Pages)")
+for page_label in PAGES:
+    is_current = st.session_state.active_page == page_label
+    btn_text = f"● {page_label}" if is_current else page_label
     st.sidebar.button(
-        f"{btn_prefix}{nav_label}",
-        key=f"nav_btn_{nav_label}",
+        btn_text,
+        key=f"page_btn_{page_label}",
         use_container_width=True,
-        on_click=_select_nav_section,
-        args=(nav_label,),
+        on_click=_open_separate_page,
+        args=(page_label,),
     )
 
-active_tab = st.session_state.active_tab
+active_page = st.session_state.active_page
 
 # Top KPI Summary Row
 k1, k2, k3, k4 = st.columns(4)
@@ -617,31 +615,11 @@ with k4:
         unsafe_allow_html=True,
     )
 
-
-class _SectionCtx:
-    def __init__(self, active: bool):
-        self.active = active
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        return False
-
-
-tab1 = _SectionCtx(active_tab == "Descriptive Analytics")
-tab2 = _SectionCtx(active_tab == "Predictive Analytics")
-tab3 = _SectionCtx(active_tab == "Comparison Matrix")
-tab4 = _SectionCtx(active_tab == "ROC Curves & AUC")
-tab5 = _SectionCtx(active_tab == "Confusion Matrix")
-tab6 = _SectionCtx(active_tab == "Decent Work Analytics")
-
 # ---------------------------------------------------------------------------
-# TAB 1: Descriptive Analytics (Regional Bar Chart, Donut Chart, Scatter Plot)
+# PAGE 1: Descriptive Analytics (Separate Page)
 # ---------------------------------------------------------------------------
-with tab1:
-    st.markdown('<span id="section-descriptive-analytics" class="section-anchor"></span>', unsafe_allow_html=True)
-    st.subheader("Descriptive Analytics — Regional Bar Chart, Donut Chart & Scatter Plot")
+if active_page == "Descriptive Analytics":
+    st.subheader("Page 1: Descriptive Analytics — Regional Bar Chart, Donut Chart & Scatter Plot")
 
     col_a, col_b = st.columns(2)
 
@@ -728,11 +706,10 @@ with tab1:
 
 
 # ---------------------------------------------------------------------------
-# TAB 2: Predictive Analytics (Gaussian Naive Bayes & Decision Tree — Colab Flow)
+# PAGE 2: Predictive Analytics (Separate Page — Gaussian Naive Bayes & Decision Tree)
 # ---------------------------------------------------------------------------
-with tab2:
-    st.markdown('<span id="section-predictive-analytics" class="section-anchor"></span>', unsafe_allow_html=True)
-    st.subheader("Predictive Analytics — Gaussian Naive Bayes & Decision Tree")
+elif active_page == "Predictive Analytics":
+    st.subheader("Page 2: Predictive Analytics — Gaussian Naive Bayes & Decision Tree")
 
     if "run_pred_analysis" not in st.session_state:
         st.session_state.run_pred_analysis = True
@@ -800,11 +777,10 @@ with tab2:
 
 
 # ---------------------------------------------------------------------------
-# TAB 3: Comparison Matrix (Accuracy, Precision, Recall, F1-Score)
+# PAGE 3: Comparison Matrix (Separate Page)
 # ---------------------------------------------------------------------------
-with tab3:
-    st.markdown('<span id="section-comparison-matrix" class="section-anchor"></span>', unsafe_allow_html=True)
-    st.subheader("Model Comparison Matrix — Accuracy, Precision, Recall, F1-Score")
+elif active_page == "Comparison Matrix":
+    st.subheader("Page 3: Model Comparison Matrix — Accuracy, Precision, Recall, F1-Score")
     comp_target = st.selectbox(
         "Select Target Dataset / Outcome for Comparison Matrix",
         ["High_Unemployment", "Poverty_Vulnerability", "Training_Binary"],
@@ -852,11 +828,10 @@ with tab3:
 
 
 # ---------------------------------------------------------------------------
-# TAB 4: ROC Curves and AUC
+# PAGE 4: ROC Curves and AUC (Separate Page)
 # ---------------------------------------------------------------------------
-with tab4:
-    st.markdown('<span id="section-roc-curves-auc" class="section-anchor"></span>', unsafe_allow_html=True)
-    st.subheader("ROC Curves & Area Under the Curve (AUC)")
+elif active_page == "ROC Curves & AUC":
+    st.subheader("Page 4: ROC Curves & Area Under the Curve (AUC)")
     roc_target = st.selectbox(
         "Select Target for ROC & AUC Analysis",
         ["High_Unemployment", "Poverty_Vulnerability", "Training_Binary"],
@@ -905,11 +880,10 @@ with tab4:
 
 
 # ---------------------------------------------------------------------------
-# TAB 5: Confusion Matrix — Poverty and Four Decent Work Models
+# PAGE 5: Confusion Matrix — Poverty and Four Decent Work Models (Separate Page)
 # ---------------------------------------------------------------------------
-with tab5:
-    st.markdown('<span id="section-confusion-matrix" class="section-anchor"></span>', unsafe_allow_html=True)
-    st.subheader(f"Confusion Matrices ({selected_predictive_model}) — Poverty & Four Decent Work Models")
+elif active_page == "Confusion Matrix":
+    st.subheader(f"Page 5: Confusion Matrices ({selected_predictive_model}) — Poverty & Four Decent Work Models")
 
     _, pov_cm, _, _ = evaluate_models_for_target(
         labor_df,
@@ -977,11 +951,10 @@ with tab5:
 
 
 # ---------------------------------------------------------------------------
-# TAB 6: Decent Work Analytics (Logistic Regression & Random Forest Included)
+# PAGE 6: Decent Work Analytics (Separate Page — Logistic Regression & Random Forest)
 # ---------------------------------------------------------------------------
-with tab6:
-    st.markdown('<span id="section-decent-work-analytics" class="section-anchor"></span>', unsafe_allow_html=True)
-    st.subheader("Decent Work Analytics — Logistic Regression & Random Forest Included")
+elif active_page == "Decent Work Analytics":
+    st.subheader("Page 6: Decent Work Analytics — Logistic Regression & Random Forest Included")
     dw_metrics_df, dw_cm_all, dw_roc_all, _ = evaluate_models_for_target(
         decent_df,
         "High_Unemployment",
@@ -1018,8 +991,6 @@ with tab6:
             st.pyplot(fig_d)
             plt.close(fig_d)
 
-# Trigger smooth scroll to the chosen section once after render, then clear
-if st.session_state.scroll_target:
-    _target_id = st.session_state.scroll_target
-    st.session_state.scroll_target = None
-    _scroll_to_anchor(_target_id)
+if st.session_state.reset_scroll:
+    st.session_state.reset_scroll = False
+    _scroll_to_top()
