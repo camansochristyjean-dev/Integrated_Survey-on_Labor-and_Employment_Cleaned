@@ -489,6 +489,12 @@ def evaluate_models_for_target(
         rec = recall_score(y_test, y_pred, average="weighted", zero_division=0)
         f1 = f1_score(y_test, y_pred, average="weighted", zero_division=0)
 
+        if len(np.unique(y_test)) > 1:
+            fpr, tpr, _ = roc_curve(y_test, y_score)
+            roc_auc = float(auc(fpr, tpr))
+        else:
+            fpr, tpr, roc_auc = np.array([0.0, 1.0]), np.array([0.0, 1.0]), 0.5
+
         rows.append(
             {
                 "Model": name,
@@ -496,17 +502,12 @@ def evaluate_models_for_target(
                 "Precision": round(float(prec), 4),
                 "Recall": round(float(rec), 4),
                 "F1-Score": round(float(f1), 4),
+                "ROC AUC": round(float(roc_auc), 4),
             }
         )
 
         cm_data[name] = confusion_matrix(y_test, y_pred, labels=[0, 1])
         reports_data[name] = classification_report(y_test, y_pred, zero_division=0)
-
-        if len(np.unique(y_test)) > 1:
-            fpr, tpr, _ = roc_curve(y_test, y_score)
-            roc_auc = float(auc(fpr, tpr))
-        else:
-            fpr, tpr, roc_auc = np.array([0.0, 1.0]), np.array([0.0, 1.0]), 0.5
         roc_data[name] = (fpr, tpr, roc_auc)
 
     metrics_df = pd.DataFrame(rows).set_index("Model")
@@ -549,9 +550,21 @@ st.markdown(
 
 labor_df, decent_df = load_datasets()
 
-# Sidebar Controls & Separate-Page Vertical Navigation Buttons
-st.sidebar.markdown("## Integrated_Survey on_Labor and_Employment")
-st.sidebar.markdown("### Analytics Controls")
+# ---------------------------------------------------------------------------
+# Sidebar Controls & Separate-Page Vertical Navigation (Pic 1 Layout)
+# ---------------------------------------------------------------------------
+st.sidebar.markdown("### ◆ Poverty Analytics")
+view_mode = st.sidebar.radio(
+    "Device Layout Preview",
+    ["Web Desktop View", "Mobile Compact View"],
+    index=0,
+    key="device_layout_preview_radio",
+)
+is_mobile = view_mode == "Mobile Compact View"
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("### Navigation")
+
 test_split_pct = st.sidebar.slider("Test Set Ratio (%)", min_value=15, max_value=40, value=20, step=5)
 seed_val = 42
 selected_predictive_model = "Gaussian Naive Bayes"
@@ -576,7 +589,6 @@ def _open_separate_page(page_name: str):
     st.session_state.reset_scroll = True
 
 
-st.sidebar.markdown("### Navigation (Separate Pages)")
 for page_label in PAGES:
     is_current = st.session_state.active_page == page_label
     btn_text = f"● {page_label}" if is_current else page_label
@@ -590,30 +602,47 @@ for page_label in PAGES:
 
 active_page = st.session_state.active_page
 
-# Top KPI Summary Row
-k1, k2, k3, k4 = st.columns(4)
-with k1:
+# Top KPI Summary Row (Adapts to Web Desktop vs Mobile Compact View)
+kpi_cols = st.columns(2 if is_mobile else 4)
+with kpi_cols[0]:
     st.markdown(
         f'<div class="kpi-card"><div class="kpi-label">Labor Survey Records</div><div class="kpi-value">{len(labor_df):,}</div></div>',
         unsafe_allow_html=True,
     )
-with k2:
+with kpi_cols[1]:
     st.markdown(
         f'<div class="kpi-card"><div class="kpi-label">Decent Work Records</div><div class="kpi-value">{len(decent_df):,}</div></div>',
         unsafe_allow_html=True,
     )
-with k3:
-    mean_sal = labor_df["Monthly_Salary_Cleaned"].mean()
-    st.markdown(
-        f'<div class="kpi-card"><div class="kpi-label">Avg Monthly Salary</div><div class="kpi-value">₱{mean_sal:,.0f}</div></div>',
-        unsafe_allow_html=True,
-    )
-with k4:
-    med_unemp = decent_df["Unemployment Rate"].median()
-    st.markdown(
-        f'<div class="kpi-card"><div class="kpi-label">Median Unemployment</div><div class="kpi-value">{med_unemp:.2f}%</div></div>',
-        unsafe_allow_html=True,
-    )
+with kpi_cols[2 if not is_mobile else 0]:
+    if not is_mobile:
+        mean_sal = labor_df["Monthly_Salary_Cleaned"].mean()
+        st.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">Avg Monthly Salary</div><div class="kpi-value">₱{mean_sal:,.0f}</div></div>',
+            unsafe_allow_html=True,
+        )
+with kpi_cols[3 if not is_mobile else 1]:
+    if not is_mobile:
+        med_unemp = decent_df["Unemployment Rate"].median()
+        st.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">Median Unemployment</div><div class="kpi-value">{med_unemp:.2f}%</div></div>',
+            unsafe_allow_html=True,
+        )
+
+if is_mobile:
+    m_col1, m_col2 = st.columns(2)
+    with m_col1:
+        mean_sal = labor_df["Monthly_Salary_Cleaned"].mean()
+        st.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">Avg Monthly Salary</div><div class="kpi-value">₱{mean_sal:,.0f}</div></div>',
+            unsafe_allow_html=True,
+        )
+    with m_col2:
+        med_unemp = decent_df["Unemployment Rate"].median()
+        st.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">Median Unemployment</div><div class="kpi-value">{med_unemp:.2f}%</div></div>',
+            unsafe_allow_html=True,
+        )
 
 # ---------------------------------------------------------------------------
 # PAGE 1: Descriptive Analytics (Separate Page)
@@ -621,7 +650,7 @@ with k4:
 if active_page == "Descriptive Analytics":
     st.subheader("Page 1: Descriptive Analytics — Regional Bar Chart, Donut Chart & Scatter Plot")
 
-    col_a, col_b = st.columns(2)
+    col_a, col_b = (st.container(), st.container()) if is_mobile else st.columns(2)
 
     with col_a:
         st.markdown("#### Regional Bar Chart")
@@ -706,7 +735,7 @@ if active_page == "Descriptive Analytics":
 
 
 # ---------------------------------------------------------------------------
-# PAGE 2: Predictive Analytics (Separate Page — Gaussian Naive Bayes & Decision Tree)
+# PAGE 2: Predictive Analytics (Pic 2 Stacked Layout: Table Above Chart)
 # ---------------------------------------------------------------------------
 elif active_page == "Predictive Analytics":
     st.subheader("Page 2: Predictive Analytics — Gaussian Naive Bayes & Decision Tree")
@@ -750,17 +779,46 @@ elif active_page == "Predictive Analytics":
             src_df, pred_target, drop_list, test_size=test_split_pct / 100.0, random_state=int(seed_val)
         )
 
-        c_gnb, c_dt = st.columns(2)
+        # Top Section (Pic 2): Comparison Table stacked above Grouped Bar Chart
+        gnb_dt_df = pred_metrics_df.loc[["Gaussian Naive Bayes", "Decision Tree"]].reset_index()
+        st.dataframe(
+            gnb_dt_df.style.format(
+                {
+                    "Accuracy": "{:.4f}",
+                    "Precision": "{:.4f}",
+                    "Recall": "{:.4f}",
+                    "F1-Score": "{:.4f}",
+                    "ROC AUC": "{:.4f}",
+                }
+            ),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+        st.markdown("#### Comparison Matrix: Accuracy, Precision, Recall & F1-Score")
+        bar_metrics_df = gnb_dt_df.set_index("Model")[["Accuracy", "Precision", "Recall", "F1-Score"]]
+        fig_pred_bar, ax_pred_bar = plt.subplots(figsize=(10, 4.3))
+        bar_metrics_df.T.plot(
+            kind="bar",
+            ax=ax_pred_bar,
+            color=["#5B21B6", "#A855F7"],
+            width=0.55,
+        )
+        ax_pred_bar.set_ylim(0, 1.08)
+        ax_pred_bar.set_xlabel("Metric", color="#000000")
+        ax_pred_bar.set_ylabel("Score", color="#000000")
+        ax_pred_bar.set_xticklabels(["Accuracy", "Precision", "Recall", "F1-Score"], rotation=0)
+        ax_pred_bar.legend(title="Model", loc="upper right")
+        ax_pred_bar.grid(axis="y", linestyle="--", alpha=0.4)
+        plt.tight_layout()
+        st.pyplot(fig_pred_bar)
+        plt.close(fig_pred_bar)
+
+        # Detailed Model Reports & Confusion Matrices Below
+        c_gnb, c_dt = (st.container(), st.container()) if is_mobile else st.columns(2)
         for model_name, container in [("Gaussian Naive Bayes", c_gnb), ("Decision Tree", c_dt)]:
             with container:
                 st.markdown(f"#### {model_name} (Predicting {pred_target})")
-                row = pred_metrics_df.loc[model_name]
-                m1, m2, m3, m4 = st.columns(4)
-                m1.metric("Accuracy", f"{row['Accuracy']:.4f}")
-                m2.metric("Precision", f"{row['Precision']:.4f}")
-                m3.metric("Recall", f"{row['Recall']:.4f}")
-                m4.metric("F1-Score", f"{row['F1-Score']:.4f}")
-
                 st.text(f"=== {model_name} Classification Report ===")
                 st.code(pred_reports[model_name], language="text")
 
@@ -816,7 +874,9 @@ elif active_page == "Comparison Matrix":
     )
 
     fig_comp, ax_comp = plt.subplots(figsize=(9, 4.2))
-    comp_metrics_df.plot(kind="bar", ax=ax_comp, color=["#4C1D95", "#7C3AED", "#A855F7", "#D8B4FE"])
+    comp_metrics_df[["Accuracy", "Precision", "Recall", "F1-Score"]].plot(
+        kind="bar", ax=ax_comp, color=["#4C1D95", "#7C3AED", "#A855F7", "#D8B4FE"]
+    )
     ax_comp.set_ylim(0, 1.08)
     ax_comp.set_title("Comparison Matrix Across Classification Metrics", fontweight="bold", color="#000000")
     ax_comp.set_ylabel("Score", color="#000000")
@@ -932,9 +992,12 @@ elif active_page == "Confusion Matrix":
     plt.close(fig_pov)
 
     st.markdown("#### Four Decent Work Models Confusion Matrices")
-    r1_c1, r1_c2 = st.columns(2)
-    r2_c1, r2_c2 = st.columns(2)
-    grid_axes_containers = [r1_c1, r1_c2, r2_c1, r2_c2]
+    if is_mobile:
+        grid_axes_containers = [st.container() for _ in range(4)]
+    else:
+        r1_c1, r1_c2 = st.columns(2)
+        r2_c1, r2_c2 = st.columns(2)
+        grid_axes_containers = [r1_c1, r1_c2, r2_c1, r2_c2]
 
     for (label, _), cont in zip(dw_targets, grid_axes_containers):
         with cont:
@@ -976,7 +1039,7 @@ elif active_page == "Decent Work Analytics":
         use_container_width=True,
     )
 
-    col_lr, col_rf = st.columns(2)
+    col_lr, col_rf = (st.container(), st.container()) if is_mobile else st.columns(2)
     for model_key, col_box in [("Logistic Regression", col_lr), ("Random Forest", col_rf)]:
         with col_box:
             st.markdown(f"#### {model_key} — Decent Work Confusion Matrix")
