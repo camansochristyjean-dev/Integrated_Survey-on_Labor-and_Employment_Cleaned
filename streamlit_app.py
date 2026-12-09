@@ -96,7 +96,7 @@ st.markdown(
         }
         .purple-banner {
             background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 55%, #9333EA 100%);
-            color: #000000;
+            color: #FFFFFF !important;
             padding: 1.4rem 1.6rem;
             border-radius: 16px;
             box-shadow: 0 8px 24px rgba(91, 33, 182, 0.20);
@@ -106,12 +106,12 @@ st.markdown(
             margin: 0;
             font-size: clamp(1.35rem, 2.6vw, 2.15rem);
             font-weight: 700;
-            color: #000000;
+            color: #FFFFFF !important;
         }
         .purple-banner p {
             margin: 0.4rem 0 0 0;
             font-size: clamp(0.88rem, 1.3vw, 1.02rem);
-            color: #000000;
+            color: #FFFFFF !important;
             font-weight: 500;
         }
         .kpi-card {
