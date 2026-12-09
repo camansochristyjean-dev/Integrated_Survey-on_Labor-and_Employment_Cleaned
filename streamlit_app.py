@@ -60,6 +60,22 @@ st.markdown(
         [data-testid="stSidebar"] * {
             color: #F5F3FF !important;
         }
+        [data-testid="stSidebar"] .stButton > button {
+            width: 100%;
+            border-radius: 10px;
+            padding: 0.55rem 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            border: 1px solid #C4B5FD;
+            background-color: #FFFFFF;
+            color: #4C1D95 !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            margin-bottom: 0.25rem;
+        }
+        [data-testid="stSidebar"] .stButton > button:hover {
+            background-color: #EDE9FE;
+            color: #3B0764 !important;
+        }
         .purple-banner {
             background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 55%, #9333EA 100%);
             color: #FFFFFF;
@@ -480,28 +496,30 @@ st.markdown(
 
 labor_df, decent_df = load_datasets()
 
-# Sidebar Controls & Vertical Navigation
+# Sidebar Controls & Vertical Navigation Buttons
 st.sidebar.markdown("## Integrated_Survey on_Labor and_Employment")
 st.sidebar.markdown("### Analytics Controls")
 test_split_pct = st.sidebar.slider("Test Set Ratio (%)", min_value=15, max_value=40, value=20, step=5)
-seed_val = st.sidebar.number_input("Random Seed", min_value=1, max_value=999, value=42, step=1)
-selected_predictive_model = st.sidebar.selectbox(
-    "Model for Confusion Matrix / ROC Focus",
-    ["Gaussian Naive Bayes", "Decision Tree", "Logistic Regression", "Random Forest"],
-)
+seed_val = 42
+selected_predictive_model = "Gaussian Naive Bayes"
+
+if "active_tab" not in st.session_state:
+    st.session_state.active_tab = "Descriptive Analytics"
+
 st.sidebar.markdown("### Navigation")
-active_tab = st.sidebar.radio(
-    "Sections",
-    [
-        "Descriptive Analytics",
-        "Predictive Analytics",
-        "Comparison Matrix",
-        "ROC Curves & AUC",
-        "Confusion Matrix",
-        "Decent Work Analytics",
-    ],
-    label_visibility="collapsed",
-)
+nav_buttons = [
+    "Descriptive Analytics",
+    "Predictive Analytics",
+    "Comparison Matrix",
+    "ROC Curves & AUC",
+    "Confusion Matrix",
+    "Decent Work Analytics",
+]
+for nav_label in nav_buttons:
+    if st.sidebar.button(nav_label, key=f"nav_btn_{nav_label}", use_container_width=True):
+        st.session_state.active_tab = nav_label
+
+active_tab = st.session_state.active_tab
 
 # Top KPI Summary Row
 k1, k2, k3, k4 = st.columns(4)
