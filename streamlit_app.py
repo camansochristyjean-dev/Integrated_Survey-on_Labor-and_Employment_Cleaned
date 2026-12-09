@@ -7,6 +7,7 @@ import requests
 import matplotlib.pyplot as plt
 import seaborn as sns
 import streamlit as st
+import streamlit.components.v1 as components
 
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
@@ -55,14 +56,16 @@ st.markdown(
             background: linear-gradient(180deg, #FAF5FF 0%, #F3E8FF 100%);
             color: #000000;
         }
-        .stApp p, .stApp span, .stApp label, .stApp div, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {
-            color: #000000;
-        }
         [data-testid="stSidebar"] {
             background: linear-gradient(180deg, #EDE9FE 0%, #DDD6FE 100%);
+            z-index: 99;
         }
-        [data-testid="stSidebar"] * {
-            color: #000000 !important;
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] p,
+        [data-testid="stSidebar"] h1,
+        [data-testid="stSidebar"] h2,
+        [data-testid="stSidebar"] h3 {
+            color: #000000;
         }
         .stButton > button,
         [data-testid="stSidebar"] .stButton > button {
@@ -73,16 +76,23 @@ st.markdown(
             text-align: center;
             border: 1.5px solid #000000;
             background-color: #FFFFFF;
-            color: #000000 !important;
+            color: #000000;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
             margin-bottom: 0.25rem;
             cursor: pointer;
+            position: relative;
+            z-index: 100;
         }
         .stButton > button:hover,
         [data-testid="stSidebar"] .stButton > button:hover {
             background-color: #E9D5FF;
-            color: #000000 !important;
+            color: #000000;
             border-color: #000000;
+        }
+        .stButton > button:active,
+        [data-testid="stSidebar"] .stButton > button:active {
+            background-color: #D8B4FE;
+            color: #000000;
         }
         .purple-banner {
             background: linear-gradient(135deg, #5B21B6 0%, #7C3AED 55%, #9333EA 100%);
@@ -125,6 +135,12 @@ st.markdown(
             font-weight: 700;
             color: #000000;
             margin-top: 0.15rem;
+        }
+        .section-anchor {
+            display: block;
+            position: relative;
+            top: -16px;
+            visibility: hidden;
         }
         @media (max-width: 768px) {
             .purple-banner {
@@ -503,6 +519,23 @@ def evaluate_models_for_target(
     return metrics_df, cm_data, roc_data, reports_data
 
 
+def _scroll_to_anchor(anchor_id: str):
+    components.html(
+        f"""
+        <script>
+            (function() {{
+                const doc = window.parent ? window.parent.document : document;
+                const el = doc.getElementById("{anchor_id}");
+                if (el) {{
+                    el.scrollIntoView({{ behavior: "smooth", block: "start" }});
+                }}
+            }})();
+        </script>
+        """,
+        height=0,
+    )
+
+
 # ---------------------------------------------------------------------------
 # Header Banner
 # ---------------------------------------------------------------------------
@@ -518,36 +551,42 @@ st.markdown(
 
 labor_df, decent_df = load_datasets()
 
-# Sidebar Controls & Functional Vertical Navigation Buttons
+# Sidebar Controls & Clickable Vertical Navigation Buttons
 st.sidebar.markdown("## Integrated_Survey on_Labor and_Employment")
 st.sidebar.markdown("### Analytics Controls")
 test_split_pct = st.sidebar.slider("Test Set Ratio (%)", min_value=15, max_value=40, value=20, step=5)
 seed_val = 42
 selected_predictive_model = "Gaussian Naive Bayes"
 
+SECTION_ANCHORS = {
+    "Descriptive Analytics": "section-descriptive-analytics",
+    "Predictive Analytics": "section-predictive-analytics",
+    "Comparison Matrix": "section-comparison-matrix",
+    "ROC Curves & AUC": "section-roc-curves-auc",
+    "Confusion Matrix": "section-confusion-matrix",
+    "Decent Work Analytics": "section-decent-work-analytics",
+}
+
 if "active_tab" not in st.session_state:
     st.session_state.active_tab = "Descriptive Analytics"
+if "scroll_target" not in st.session_state:
+    st.session_state.scroll_target = None
 
 
-def _set_active_tab(tab_name: str):
+def _select_nav_section(tab_name: str):
     st.session_state.active_tab = tab_name
+    st.session_state.scroll_target = SECTION_ANCHORS.get(tab_name)
 
 
 st.sidebar.markdown("### Navigation")
-nav_buttons = [
-    "Descriptive Analytics",
-    "Predictive Analytics",
-    "Comparison Matrix",
-    "ROC Curves & AUC",
-    "Confusion Matrix",
-    "Decent Work Analytics",
-]
+nav_buttons = list(SECTION_ANCHORS.keys())
 for nav_label in nav_buttons:
+    btn_prefix = "▶ " if st.session_state.active_tab == nav_label else ""
     st.sidebar.button(
-        nav_label,
+        f"{btn_prefix}{nav_label}",
         key=f"nav_btn_{nav_label}",
         use_container_width=True,
-        on_click=_set_active_tab,
+        on_click=_select_nav_section,
         args=(nav_label,),
     )
 
@@ -601,6 +640,7 @@ tab6 = _SectionCtx(active_tab == "Decent Work Analytics")
 # TAB 1: Descriptive Analytics (Regional Bar Chart, Donut Chart, Scatter Plot)
 # ---------------------------------------------------------------------------
 with tab1:
+    st.markdown('<span id="section-descriptive-analytics" class="section-anchor"></span>', unsafe_allow_html=True)
     st.subheader("Descriptive Analytics — Regional Bar Chart, Donut Chart & Scatter Plot")
 
     col_a, col_b = st.columns(2)
@@ -691,6 +731,7 @@ with tab1:
 # TAB 2: Predictive Analytics (Gaussian Naive Bayes & Decision Tree — Colab Flow)
 # ---------------------------------------------------------------------------
 with tab2:
+    st.markdown('<span id="section-predictive-analytics" class="section-anchor"></span>', unsafe_allow_html=True)
     st.subheader("Predictive Analytics — Gaussian Naive Bayes & Decision Tree")
 
     if "run_pred_analysis" not in st.session_state:
@@ -702,9 +743,10 @@ with tab2:
         key="pred_target_select",
     )
 
-    if st.button("Run Predictive Analytics", key="btn_run_predictive_analytics"):
+    def _trigger_pred_run():
         st.session_state.run_pred_analysis = True
-        st.rerun()
+
+    st.button("Run Predictive Analytics", key="btn_run_predictive_analytics", on_click=_trigger_pred_run)
 
     if st.session_state.run_pred_analysis:
         if pred_target == "High_Unemployment":
@@ -761,6 +803,7 @@ with tab2:
 # TAB 3: Comparison Matrix (Accuracy, Precision, Recall, F1-Score)
 # ---------------------------------------------------------------------------
 with tab3:
+    st.markdown('<span id="section-comparison-matrix" class="section-anchor"></span>', unsafe_allow_html=True)
     st.subheader("Model Comparison Matrix — Accuracy, Precision, Recall, F1-Score")
     comp_target = st.selectbox(
         "Select Target Dataset / Outcome for Comparison Matrix",
@@ -812,6 +855,7 @@ with tab3:
 # TAB 4: ROC Curves and AUC
 # ---------------------------------------------------------------------------
 with tab4:
+    st.markdown('<span id="section-roc-curves-auc" class="section-anchor"></span>', unsafe_allow_html=True)
     st.subheader("ROC Curves & Area Under the Curve (AUC)")
     roc_target = st.selectbox(
         "Select Target for ROC & AUC Analysis",
@@ -864,6 +908,7 @@ with tab4:
 # TAB 5: Confusion Matrix — Poverty and Four Decent Work Models
 # ---------------------------------------------------------------------------
 with tab5:
+    st.markdown('<span id="section-confusion-matrix" class="section-anchor"></span>', unsafe_allow_html=True)
     st.subheader(f"Confusion Matrices ({selected_predictive_model}) — Poverty & Four Decent Work Models")
 
     _, pov_cm, _, _ = evaluate_models_for_target(
@@ -935,6 +980,7 @@ with tab5:
 # TAB 6: Decent Work Analytics (Logistic Regression & Random Forest Included)
 # ---------------------------------------------------------------------------
 with tab6:
+    st.markdown('<span id="section-decent-work-analytics" class="section-anchor"></span>', unsafe_allow_html=True)
     st.subheader("Decent Work Analytics — Logistic Regression & Random Forest Included")
     dw_metrics_df, dw_cm_all, dw_roc_all, _ = evaluate_models_for_target(
         decent_df,
@@ -971,3 +1017,9 @@ with tab6:
             plt.tight_layout()
             st.pyplot(fig_d)
             plt.close(fig_d)
+
+# Trigger smooth scroll to the chosen section once after render, then clear
+if st.session_state.scroll_target:
+    _target_id = st.session_state.scroll_target
+    st.session_state.scroll_target = None
+    _scroll_to_anchor(_target_id)
