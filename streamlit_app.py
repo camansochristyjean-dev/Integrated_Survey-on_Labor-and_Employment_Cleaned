@@ -618,7 +618,7 @@ labor_df, decent_df = load_datasets()
 # ---------------------------------------------------------------------------
 # Sidebar Controls & Separate-Page Vertical Navigation
 # ---------------------------------------------------------------------------
-st.sidebar.markdown("### ◆ Poverty Analytics")
+st.sidebar.markdown("### ◆ Integrated Survey on Labor and Employment")
 view_mode = st.sidebar.radio(
     "Device Layout Preview",
     ["Web Desktop View", "Mobile Compact View"],
@@ -641,6 +641,7 @@ PAGES = [
     "Confusion Matrix",
     "ROC Curves & AUC",
     "Visualizations",
+    "Future Prediction",
     "Dataset",
 ]
 
@@ -1267,12 +1268,12 @@ elif active_page == "ROC Curves & AUC":
 
 
 # ---------------------------------------------------------------------------
-# PAGE: Visualizations (Line Chart, Heatmap, Box Plot, Cluster Plot & Future Prediction)
+# PAGE 6: Visualizations (Line Chart, Heatmap, Box Plot & Cluster Plot)
 # ---------------------------------------------------------------------------
 elif active_page == "Visualizations":
     render_section_header(
-        "Page 6 • Advanced Visual Analytics & Forecasting",
-        "Visualizations — Line Chart, Heatmap, Box Plot, Cluster Plot & Future Prediction",
+        "Page 6 • Advanced Visual Analytics",
+        "Visualizations — Line Chart, Heatmap, Box Plot & Cluster Plot",
         "Connected directly to the Integrated Survey on Labor and Employment dataset",
     )
 
@@ -1475,11 +1476,18 @@ elif active_page == "Visualizations":
         st.pyplot(fig_clust)
         plt.close(fig_clust)
 
-    st.markdown("---")
+# ---------------------------------------------------------------------------
+# PAGE 7: Future Prediction (Dataset-Trained Salary & Training Forecast)
+# ---------------------------------------------------------------------------
+elif active_page == "Future Prediction":
+    viz_df = labor_df.copy()
+    viz_df["Age_Num"] = pd.to_numeric(viz_df["Age"], errors="coerce")
+    viz_df["Hours_Num"] = pd.to_numeric(viz_df["Hours_Worked_Per_Week"], errors="coerce")
+    viz_df["City_Num"] = pd.to_numeric(viz_df["City_Municipality"], errors="coerce")
+    viz_df["Salary_Num"] = pd.to_numeric(viz_df["Monthly_Salary_Cleaned"], errors="coerce")
 
-    # Row 3: Future Prediction Engine Connected to Integrated Survey on Labor and Employment
     render_section_header(
-        "Forecasting • Dataset-Trained Predictor",
+        "Page 7 • Forecasting & Dataset-Trained Predictor",
         "Future Prediction — Salary & Training / Benefits Outlook (Integrated Survey Dataset)",
         "Predict projected monthly salary, training likelihood, and social protection eligibility from respondent attributes",
     )
@@ -1676,7 +1684,7 @@ elif active_page == "Visualizations":
 # ---------------------------------------------------------------------------
 elif active_page == "Dataset":
     render_section_header(
-        "Page 7 • Raw & Processed Data",
+        "Page 8 • Raw & Processed Data",
         "Dataset Explorer — Labor Survey & Decent Work Datasets",
         "Inspect rows, check missing values, and export clean CSV tables",
     )
