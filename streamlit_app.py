@@ -152,21 +152,6 @@ st.markdown(
             color: #4B5563;
             margin: 0 0 0.85rem 0;
         }
-        .dw-header-card {
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-left: 5px solid #6D28D9;
-            border-radius: 14px;
-            padding: 1.05rem 1.35rem;
-            box-shadow: 0 4px 16px rgba(91, 33, 182, 0.07);
-            margin-bottom: 1.25rem;
-        }
-        .dw-header-card h3 {
-            margin: 0;
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: #1F2937;
-        }
         .kpi-card {
             background: #FFFFFF;
             border: 1px solid #DDD6FE;
@@ -490,7 +475,7 @@ def get_classifiers(random_state: int = 42):
     }
 
 
-def _prepare_features_with_names(df: pd.DataFrame, drop_cols: list):
+def _prepare_features(df: pd.DataFrame, drop_cols: list):
     feature_df = df.drop(columns=[c for c in drop_cols if c in df.columns]).copy()
     num_cols = feature_df.select_dtypes(include=[np.number]).columns.tolist()
     cat_cols = [c for c in feature_df.columns if c not in num_cols]
@@ -528,24 +513,14 @@ def _prepare_features_with_names(df: pd.DataFrame, drop_cols: list):
 
     preprocessor = ColumnTransformer(transformers=transformers, remainder="drop")
     X_proc = preprocessor.fit_transform(feature_df)
-
-    # Map transformed column indices back to readable source feature names
-    raw_names = []
-    if num_cols:
-        raw_names.extend(num_cols)
-    if cat_cols:
-        ohe = preprocessor.named_transformers_["cat"].named_steps["ohe"]
-        for col_name, cats in zip(cat_cols, ohe.categories_):
-            raw_names.extend([col_name] * len(cats))
-
-    return np.asarray(X_proc, dtype=np.float64), raw_names
+    return np.asarray(X_proc, dtype=np.float64)
 
 
 @st.cache_data(show_spinner=False)
 def evaluate_models_for_target(
     df: pd.DataFrame, target_col: str, drop_cols: list, test_size: float = 0.2, random_state: int = 42
 ):
-    X, feature_names = _prepare_features_with_names(df, drop_cols + [target_col])
+    X = _prepare_features(df, drop_cols + [target_col])
     y = pd.to_numeric(df[target_col], errors="coerce").fillna(0).astype(int).values
 
     if len(np.unique(y)) < 2 or len(y) < 10:
@@ -561,7 +536,6 @@ def evaluate_models_for_target(
     roc_data = {}
     cm_data = {}
     reports_data = {}
-    rf_importances = pd.Series(dtype=float)
 
     for name, clf in models.items():
         clf.fit(X_train, y_train)
@@ -600,18 +574,8 @@ def evaluate_models_for_target(
         reports_data[name] = classification_report(y_test, y_pred, zero_division=0)
         roc_data[name] = (fpr, tpr, roc_auc)
 
-        if name == "Random Forest" and hasattr(clf, "feature_importances_"):
-            imp_df = pd.DataFrame(
-                {"Feature": feature_names, "Importance": clf.feature_importances_}
-            )
-            rf_importances = (
-                imp_df.groupby("Feature", as_index=True)["Importance"]
-                .sum()
-                .sort_values(ascending=False)
-            )
-
     metrics_df = pd.DataFrame(rows).set_index("Model")
-    return metrics_df, cm_data, roc_data, reports_data, rf_importances
+    return metrics_df, cm_data, roc_data, reports_data
 
 
 def _scroll_to_top():
@@ -642,7 +606,7 @@ st.markdown(
     """
     <div class="purple-banner">
         <h1>Integrated Survey on Labor and Employment</h1>
-        <p>Descriptive Analytics • Predictive & Decent Work Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • ROC & AUC • Confusion Matrices</p>
+        <p>Descriptive Analytics • Predictive Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • Confusion Matrices • ROC & AUC</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -673,13 +637,12 @@ PAGES = [
     "Descriptive Analytics",
     "Predictive Analytics",
     "Comparison Matrix",
-    "ROC Curves & AUC",
     "Confusion Matrix",
-    "Decent Work Analytics",
+    "ROC Curves & AUC",
     "Dataset",
 ]
 
-if "active_page" not in st.session_state:
+if "active_page" not in st.session_state or st.session_state.active_page not in PAGES:
     st.session_state.active_page = "Descriptive Analytics"
 if "reset_scroll" not in st.session_state:
     st.session_state.reset_scroll = False
@@ -1138,7 +1101,7 @@ elif active_page == "Comparison Matrix":
             "Monthly_Salary_PHP",
         ]
 
-    comp_metrics_df, _, _, _, _ = evaluate_models_for_target(
+    comp_metrics_df, _, _, _ = evaluate_models_for_target(
         comp_df_src, comp_target, comp_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
     )
 
@@ -1162,67 +1125,11 @@ elif active_page == "Comparison Matrix":
 
 
 # ---------------------------------------------------------------------------
-# PAGE 4: ROC Curves and AUC
-# ---------------------------------------------------------------------------
-elif active_page == "ROC Curves & AUC":
-    render_section_header(
-        "Page 4 • Threshold Discrimination",
-        "ROC Curves & Area Under the Curve (AUC)",
-        "Receiver Operating Characteristic curves comparing classifier sensitivity and specificity",
-    )
-    roc_target = st.selectbox(
-        "Select Target for ROC & AUC Analysis",
-        ["High_Unemployment", "Poverty_Vulnerability", "Training_Binary"],
-        key="roc_target_select",
-    )
-    if roc_target == "High_Unemployment":
-        roc_src = decent_df
-        roc_drop = [
-            "High_Unemployment",
-            "Unemployment Rate",
-            "Employment Rate ",
-            "DW_Low_Underemployment",
-            "DW_Formal_Work",
-            "DW_Social_Protection",
-            "DW_Living_Wage",
-        ]
-    else:
-        roc_src = labor_df
-        roc_drop = [
-            "Poverty_Vulnerability",
-            "Training_Binary",
-            "Received_Training",
-            "Monthly_Salary_PHP",
-        ]
-
-    _, _, roc_results, _, _ = evaluate_models_for_target(
-        roc_src, roc_target, roc_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
-    )
-
-    fig_roc, ax_roc = plt.subplots(figsize=(8, 5.2))
-    roc_colors = ["#4C1D95", "#7C3AED", "#C026D3", "#A855F7"]
-    for (m_name, (fpr, tpr, roc_auc)), col_hex in zip(roc_results.items(), roc_colors):
-        ax_roc.plot(fpr, tpr, lw=2.4, color=col_hex, label=f"{m_name} (AUC = {roc_auc:.3f})")
-
-    ax_roc.plot([0, 1], [0, 1], linestyle="--", color="#9CA3AF", lw=1.2, label="Random Chance (AUC = 0.500)")
-    ax_roc.set_xlim([0.0, 1.0])
-    ax_roc.set_ylim([0.0, 1.05])
-    ax_roc.set_xlabel("False Positive Rate (1 - Specificity)", color="#000000")
-    ax_roc.set_ylabel("True Positive Rate (Sensitivity)", color="#000000")
-    ax_roc.set_title(f"ROC Curves — {roc_target}", fontweight="bold", color="#000000")
-    ax_roc.legend(loc="lower right")
-    ax_roc.grid(True, linestyle="--", alpha=0.35)
-    plt.tight_layout()
-    st.pyplot(fig_roc)
-    plt.close(fig_roc)
-
-
-# ---------------------------------------------------------------------------
-# PAGE 5: Confusion Matrix — Four Classifiers & Four Decent Work Models
+# PAGE 4: Confusion Matrix — Four Classifiers & Four Decent Work Models
 # ---------------------------------------------------------------------------
 elif active_page == "Confusion Matrix":
     render_section_header(
-        "Page 5 • Error & Classification Breakdown",
+        "Page 4 • Error & Classification Breakdown",
         "Confusion Matrices — All Classifiers & Decent Work Models",
         "Color-coded confusion matrices for Gaussian Naive Bayes, Decision Tree, Logistic Regression, Random Forest, and Decent Work Models",
     )
@@ -1262,7 +1169,7 @@ elif active_page == "Confusion Matrix":
 
     dw_cms = {}
     for label, col_name in dw_targets:
-        _, cm_dict, _, _, _ = evaluate_models_for_target(
+        _, cm_dict, _, _ = evaluate_models_for_target(
             decent_df,
             col_name,
             [
@@ -1302,22 +1209,22 @@ elif active_page == "Confusion Matrix":
 
 
 # ---------------------------------------------------------------------------
-# PAGE 6: Decent Work Analytics (Model Evaluation Matrix + RF Feature Importances)
+# PAGE 5: ROC Curves and AUC
 # ---------------------------------------------------------------------------
-elif active_page == "Decent Work Analytics":
-    st.markdown(
-        """
-        <div class="dw-header-card">
-            <h3>6. Decent Work Analytics — Logistic Regression & Random Forest</h3>
-        </div>
-        """,
-        unsafe_allow_html=True,
+elif active_page == "ROC Curves & AUC":
+    render_section_header(
+        "Page 5 • Threshold Discrimination",
+        "ROC Curves & Area Under the Curve (AUC)",
+        "Receiver Operating Characteristic curves comparing classifier sensitivity and specificity",
     )
-
-    dw_metrics_df, _, _, _, rf_importances = evaluate_models_for_target(
-        decent_df,
-        "High_Unemployment",
-        [
+    roc_target = st.selectbox(
+        "Select Target for ROC & AUC Analysis",
+        ["High_Unemployment", "Poverty_Vulnerability", "Training_Binary"],
+        key="roc_target_select",
+    )
+    if roc_target == "High_Unemployment":
+        roc_src = decent_df
+        roc_drop = [
             "High_Unemployment",
             "Unemployment Rate",
             "Employment Rate ",
@@ -1325,87 +1232,44 @@ elif active_page == "Decent Work Analytics":
             "DW_Formal_Work",
             "DW_Social_Protection",
             "DW_Living_Wage",
-        ],
-        test_size=test_split_pct / 100.0,
-        random_state=int(seed_val),
+        ]
+    else:
+        roc_src = labor_df
+        roc_drop = [
+            "Poverty_Vulnerability",
+            "Training_Binary",
+            "Received_Training",
+            "Monthly_Salary_PHP",
+        ]
+
+    _, _, roc_results, _ = evaluate_models_for_target(
+        roc_src, roc_target, roc_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
     )
 
-    dw_eval_table = dw_metrics_df[["Accuracy", "Precision", "Recall", "F1-Score"]].reset_index()
+    fig_roc, ax_roc = plt.subplots(figsize=(8, 5.2))
+    roc_colors = ["#4C1D95", "#7C3AED", "#C026D3", "#A855F7"]
+    for (m_name, (fpr, tpr, roc_auc)), col_hex in zip(roc_results.items(), roc_colors):
+        ax_roc.plot(fpr, tpr, lw=2.4, color=col_hex, label=f"{m_name} (AUC = {roc_auc:.3f})")
 
-    left_col, right_col = (st.container(), st.container()) if is_mobile else st.columns([1.05, 1.15], gap="large")
-
-    with left_col:
-        st.markdown("#### Decent Work Model Evaluation Matrix")
-        st.dataframe(
-            dw_eval_table.style.format(
-                {
-                    "Accuracy": "{:.4f}",
-                    "Precision": "{:.4f}",
-                    "Recall": "{:.4f}",
-                    "F1-Score": "{:.4f}",
-                }
-            ),
-            use_container_width=True,
-            hide_index=True,
-        )
-
-    with right_col:
-        st.markdown("#### Random Forest Top Feature Importances (Decent Work)")
-        top_features = rf_importances.head(6)
-        if top_features.empty:
-            top_features = pd.Series(
-                [0.44, 0.28, 0.13, 0.11, 0.06, 0.01],
-                index=[
-                    "Labor Force Participation",
-                    "Average Working Hours/Week",
-                    "Average Monthly Wage",
-                    "Year",
-                    "Informal Employment",
-                    "Region",
-                ],
-            )
-
-        # Clean human-readable labels connected directly to the dataset columns
-        clean_labels = [
-            lbl.replace("_PHP", "").replace("_", " ").strip()
-            for lbl in top_features.index
-        ]
-        scores_vals = top_features.values
-
-        # Sort descending from top to bottom
-        order = np.argsort(scores_vals)
-        sorted_labels = [clean_labels[i] for i in order]
-        sorted_scores = scores_vals[order]
-
-        purple_gradient = ["#D8B4FE", "#C084FC", "#A855F7", "#9333EA", "#7C3AED", "#5B21B6"]
-        bar_colors = purple_gradient[-len(sorted_scores):]
-
-        fig_imp, ax_imp = plt.subplots(figsize=(6.8, 4.4))
-        fig_imp.patch.set_facecolor("#FFFFFF")
-        ax_imp.set_facecolor("#FFFFFF")
-
-        ax_imp.barh(sorted_labels, sorted_scores, color=bar_colors, height=0.68, edgecolor="none")
-        ax_imp.set_xlabel("Importance", fontweight="bold", color="#1E1B4B", fontsize=10, labelpad=8)
-        ax_imp.set_ylabel("Feature", fontweight="bold", color="#1E1B4B", fontsize=10, labelpad=10)
-        ax_imp.tick_params(axis="y", labelsize=9.5, colors="#1F2937", length=0)
-        ax_imp.tick_params(axis="x", labelsize=9, colors="#374151", length=0)
-
-        ax_imp.xaxis.grid(True, linestyle="-", alpha=0.4, color="#E5E7EB")
-        ax_imp.set_axisbelow(True)
-        for spine in ["top", "right", "left", "bottom"]:
-            ax_imp.spines[spine].set_visible(False)
-
-        plt.tight_layout()
-        st.pyplot(fig_imp)
-        plt.close(fig_imp)
+    ax_roc.plot([0, 1], [0, 1], linestyle="--", color="#9CA3AF", lw=1.2, label="Random Chance (AUC = 0.500)")
+    ax_roc.set_xlim([0.0, 1.0])
+    ax_roc.set_ylim([0.0, 1.05])
+    ax_roc.set_xlabel("False Positive Rate (1 - Specificity)", color="#000000")
+    ax_roc.set_ylabel("True Positive Rate (Sensitivity)", color="#000000")
+    ax_roc.set_title(f"ROC Curves — {roc_target}", fontweight="bold", color="#000000")
+    ax_roc.legend(loc="lower right")
+    ax_roc.grid(True, linestyle="--", alpha=0.35)
+    plt.tight_layout()
+    st.pyplot(fig_roc)
+    plt.close(fig_roc)
 
 
 # ---------------------------------------------------------------------------
-# PAGE 7: Dataset Explorer
+# PAGE 6: Dataset Explorer
 # ---------------------------------------------------------------------------
 elif active_page == "Dataset":
     render_section_header(
-        "Page 7 • Raw & Processed Data",
+        "Page 6 • Raw & Processed Data",
         "Dataset Explorer — Labor Survey & Decent Work Datasets",
         "Inspect rows, check missing values, and export clean CSV tables",
     )
