@@ -35,16 +35,16 @@ from sklearn.metrics import (
 # Page Configuration & Modern App Styling (Web & Mobile Responsive)
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Decent Work & Poverty Analytics — Purple Suite",
+    page_title="Integrated Survey on Labor and Employment — Soft Gray Suite",
     page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-PURPLE_PALETTE = ["#5B21B6", "#7C3AED", "#9333EA", "#A855F7", "#C084FC", "#DDD6FE", "#4C1D95", "#6D28D9"]
+SOFT_GRAY_PALETTE = ["#334155", "#475569", "#64748B", "#1E3A5F", "#94A3B8", "#CBD5E1", "#1E293B", "#52606D"]
 plt.rcParams["axes.facecolor"] = "#FFFFFF"
-plt.rcParams["figure.facecolor"] = "#FAF5FF"
-plt.rcParams["axes.edgecolor"] = "#C4B5FD"
+plt.rcParams["figure.facecolor"] = "#F3F4F6"
+plt.rcParams["axes.edgecolor"] = "#CBD5E1"
 plt.rcParams["axes.labelcolor"] = "#000000"
 plt.rcParams["xtick.color"] = "#000000"
 plt.rcParams["ytick.color"] = "#000000"
@@ -54,13 +54,16 @@ st.markdown(
     """
     <style>
         .stApp {
-            background: linear-gradient(180deg, #FAF5FF 0%, #F3E8FF 100%);
-            color: #111827;
+            background: linear-gradient(180deg, #F3F4F6 0%, #E5E7EB 100%);
+            color: #1F2937;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
+        [data-testid="stHeader"] {
+            background-color: rgba(243, 244, 246, 0.90);
+        }
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #EDE9FE 0%, #DDD6FE 100%);
-            border-right: 1px solid #C4B5FD;
+            background: linear-gradient(180deg, #E5E7EB 0%, #D1D5DB 100%);
+            border-right: 1px solid #CBD5E1;
             z-index: 99;
         }
         [data-testid="stSidebar"] label,
@@ -68,7 +71,7 @@ st.markdown(
         [data-testid="stSidebar"] h1,
         [data-testid="stSidebar"] h2,
         [data-testid="stSidebar"] h3 {
-            color: #1E1B4B;
+            color: #1F2937;
         }
         .stButton > button,
         [data-testid="stSidebar"] .stButton > button {
@@ -77,10 +80,10 @@ st.markdown(
             padding: 0.6rem 1rem;
             font-weight: 700;
             text-align: center;
-            border: 1.5px solid #6D28D9;
-            background-color: #FFFFFF;
-            color: #1E1B4B;
-            box-shadow: 0 3px 8px rgba(91, 33, 182, 0.12);
+            border: 1.5px solid #64748B;
+            background-color: #F9FAFB;
+            color: #1F2937;
+            box-shadow: 0 3px 8px rgba(31, 41, 55, 0.08);
             margin-bottom: 0.3rem;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -89,50 +92,64 @@ st.markdown(
         }
         .stButton > button:hover,
         [data-testid="stSidebar"] .stButton > button:hover {
-            background-color: #6D28D9;
+            background-color: #475569;
             color: #FFFFFF;
-            border-color: #4C1D95;
+            border-color: #334155;
             transform: translateY(-1px);
-            box-shadow: 0 5px 14px rgba(91, 33, 182, 0.22);
+            box-shadow: 0 5px 14px rgba(51, 65, 85, 0.18);
         }
         .stButton > button:active,
         [data-testid="stSidebar"] .stButton > button:active {
-            background-color: #4C1D95;
+            background-color: #334155;
             color: #FFFFFF;
         }
-        .purple-banner {
-            background: linear-gradient(135deg, #4C1D95 0%, #6D28D9 50%, #9333EA 100%);
-            color: #FFFFFF !important;
-            padding: 1.5rem 1.8rem;
+        .soft-gray-banner {
+            background: linear-gradient(135deg, #F9FAFB 0%, #E5E7EB 55%, #D1D5DB 100%);
+            color: #1F2937 !important;
+            padding: 1.35rem 1.75rem;
             border-radius: 18px;
-            box-shadow: 0 10px 28px rgba(91, 33, 182, 0.24);
+            box-shadow: 0 8px 24px rgba(31, 41, 55, 0.10);
             margin-bottom: 1.35rem;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            border: 1px solid #CBD5E1;
+            display: flex;
+            align-items: center;
+            gap: 1.35rem;
         }
-        .purple-banner h1 {
+        .logo-frame {
+            background-color: #FFFFFF;
+            padding: 8px 10px;
+            border-radius: 14px;
+            border: 1.5px solid #CBD5E1;
+            box-shadow: 0 4px 12px rgba(31, 41, 55, 0.10);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .soft-gray-banner h1 {
             margin: 0;
-            font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+            font-size: clamp(1.35rem, 2.5vw, 2.05rem);
             font-weight: 800;
             letter-spacing: -0.02em;
-            color: #FFFFFF !important;
+            color: #111827 !important;
         }
-        .purple-banner p {
-            margin: 0.45rem 0 0 0;
-            font-size: clamp(0.88rem, 1.3vw, 1.02rem);
-            color: #F3E8FF !important;
+        .soft-gray-banner p {
+            margin: 0.4rem 0 0 0;
+            font-size: clamp(0.86rem, 1.25vw, 1.0rem);
+            color: #4B5563 !important;
             font-weight: 500;
         }
         .section-card {
-            background: #FFFFFF;
-            border: 1px solid #DDD6FE;
+            background: #F9FAFB;
+            border: 1px solid #D1D5DB;
             border-radius: 16px;
             padding: 1.15rem 1.35rem;
-            box-shadow: 0 6px 20px rgba(91, 33, 182, 0.08);
+            box-shadow: 0 6px 18px rgba(31, 41, 55, 0.06);
             margin-bottom: 1.2rem;
         }
         .section-badge {
             display: inline-block;
-            background: linear-gradient(90deg, #5B21B6, #7C3AED);
+            background: linear-gradient(90deg, #334155, #475569);
             color: #FFFFFF;
             font-size: 0.72rem;
             font-weight: 700;
@@ -145,7 +162,7 @@ st.markdown(
         .section-title {
             font-size: 1.25rem;
             font-weight: 800;
-            color: #1E1B4B;
+            color: #1F2937;
             margin: 0 0 0.2rem 0;
         }
         .section-subtitle {
@@ -154,12 +171,12 @@ st.markdown(
             margin: 0 0 0.85rem 0;
         }
         .kpi-card {
-            background: #FFFFFF;
-            border: 1px solid #DDD6FE;
-            border-left: 5px solid #6D28D9;
+            background: #F9FAFB;
+            border: 1px solid #D1D5DB;
+            border-left: 5px solid #475569;
             border-radius: 14px;
             padding: 1rem 1.2rem;
-            box-shadow: 0 4px 14px rgba(109, 40, 217, 0.09);
+            box-shadow: 0 4px 14px rgba(31, 41, 55, 0.07);
             margin-bottom: 0.85rem;
             transition: transform 0.18s ease;
         }
@@ -171,7 +188,7 @@ st.markdown(
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: #5B21B6;
+            color: #475569;
         }
         .kpi-value {
             font-size: 1.55rem;
@@ -181,13 +198,15 @@ st.markdown(
         }
         [data-testid="stDataFrame"] {
             width: 100% !important;
-            border: 1px solid #DDD6FE;
+            border: 1px solid #D1D5DB;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 2px 10px rgba(91, 33, 182, 0.06);
+            box-shadow: 0 2px 10px rgba(31, 41, 55, 0.05);
         }
         @media (max-width: 768px) {
-            .purple-banner {
+            .soft-gray-banner {
+                flex-direction: column;
+                text-align: center;
                 padding: 1.1rem;
                 border-radius: 14px;
             }
@@ -601,13 +620,20 @@ def _scroll_to_top():
 
 
 # ---------------------------------------------------------------------------
-# Header Banner
+# Header Banner with Custom ISLE Logo
 # ---------------------------------------------------------------------------
+ISLE_LOGO_B64 = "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"
+
 st.markdown(
-    """
-    <div class="purple-banner">
-        <h1>Integrated Survey on Labor and Employment</h1>
-        <p>Descriptive Analytics • Predictive Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • Confusion Matrices • ROC & AUC</p>
+    f"""
+    <div class="soft-gray-banner">
+        <div class="logo-frame">
+            <img src="data:image/png;base64,{ISLE_LOGO_B64}" width="115" style="border-radius: 8px; display: block;" alt="ISLE Integrated Survey on Labor and Employment Logo" />
+        </div>
+        <div>
+            <h1>Integrated Survey on Labor and Employment</h1>
+            <p>Descriptive Analytics • Predictive Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • Confusion Matrices • ROC & AUC</p>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -744,7 +770,7 @@ if active_page == "Descriptive Analytics":
         else:
             age_counts = pd.Series([84, 62, 54, 0, 0], index=age_groups)
 
-        age_colors = PURPLE_PALETTE[: len(age_groups)]
+        age_colors = SOFT_GRAY_PALETTE[: len(age_groups)]
         sns.barplot(
             x=age_counts.index,
             y=age_counts.values,
@@ -770,7 +796,7 @@ if active_page == "Descriptive Analytics":
             labels=donut_counts.index,
             autopct="%1.1f%%",
             startangle=140,
-            colors=PURPLE_PALETTE[: len(donut_counts)],
+            colors=SOFT_GRAY_PALETTE[: len(donut_counts)],
             pctdistance=0.78,
             wedgeprops=dict(width=0.45, edgecolor="#FFFFFF", linewidth=2),
         )
@@ -792,7 +818,7 @@ if active_page == "Descriptive Analytics":
         x="Age",
         y="Monthly_Salary_Cleaned",
         hue=hue_col,
-        palette=["#7C3AED", "#C084FC"],
+        palette=["#334155", "#94A3B8"],
         alpha=0.8,
         s=65,
         edgecolor="#FFFFFF",
@@ -910,7 +936,7 @@ elif active_page == "Predictive Analytics":
 
         st.markdown("**Overall Evaluation Metrics**")
         st.dataframe(
-            nb_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Purples", subset=["Score"]),
+            nb_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Greys", subset=["Score"]),
             use_container_width=True,
             hide_index=True,
             column_config={
@@ -938,7 +964,7 @@ elif active_page == "Predictive Analytics":
         bars_nb = ax_nb.bar(
             nb_summary_df["Metric"],
             nb_summary_df["Score"],
-            color=["#4C1D95", "#6D28D9", "#7C3AED", "#9333EA"],
+            color=["#1E293B", "#334155", "#475569", "#64748B"],
             width=0.45,
         )
         ax_nb.set_ylim(0, 1.10)
@@ -968,7 +994,7 @@ elif active_page == "Predictive Analytics":
 
         st.markdown("**Overall Evaluation Metrics**")
         st.dataframe(
-            dt_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Purples", subset=["Score"]),
+            dt_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Greys", subset=["Score"]),
             use_container_width=True,
             hide_index=True,
             column_config={
@@ -996,7 +1022,7 @@ elif active_page == "Predictive Analytics":
         bars_dt = ax_dt.bar(
             dt_summary_df["Metric"],
             dt_summary_df["Score"],
-            color=["#5B21B6", "#7C3AED", "#A855F7", "#C084FC"],
+            color=["#334155", "#475569", "#64748B", "#94A3B8"],
             width=0.45,
         )
         ax_dt.set_ylim(0, 1.10)
@@ -1031,7 +1057,7 @@ elif active_page == "Predictive Analytics":
                     "Recall": "{:.4f}",
                     "F1-Score": "{:.4f}",
                 }
-            ).background_gradient(cmap="Purples", axis=1),
+            ).background_gradient(cmap="Greys", axis=1),
             use_container_width=True,
             hide_index=True,
             column_config={
@@ -1049,7 +1075,7 @@ elif active_page == "Predictive Analytics":
         comp_plot_df.T.plot(
             kind="bar",
             ax=ax_pred_bar,
-            color=["#5B21B6", "#A855F7"],
+            color=["#334155", "#94A3B8"],
             width=0.55,
         )
         ax_pred_bar.set_ylim(0, 1.10)
@@ -1109,13 +1135,13 @@ elif active_page == "Comparison Matrix":
     )
 
     st.dataframe(
-        comp_metrics_df.style.format("{:.4f}").background_gradient(cmap="Purples", axis=0),
+        comp_metrics_df.style.format("{:.4f}").background_gradient(cmap="Greys", axis=0),
         use_container_width=True,
     )
 
     fig_comp, ax_comp = plt.subplots(figsize=(9, 4.2))
     comp_metrics_df[["Accuracy", "Precision", "Recall", "F1-Score"]].plot(
-        kind="bar", ax=ax_comp, color=["#4C1D95", "#7C3AED", "#A855F7", "#D8B4FE"]
+        kind="bar", ax=ax_comp, color=["#1E293B", "#475569", "#64748B", "#94A3B8"]
     )
     ax_comp.set_ylim(0, 1.08)
     ax_comp.set_title("Comparison Matrix Across Classification Metrics", fontweight="bold", color="#000000")
@@ -1204,7 +1230,7 @@ elif active_page == "Confusion Matrix":
                 confusion_matrix=dw_cms[label],
                 display_labels=["0 (No)", "1 (Yes)"],
             )
-            disp_dw.plot(ax=ax_dw, cmap="Purples", values_format="d", colorbar=True)
+            disp_dw.plot(ax=ax_dw, cmap="Greys", values_format="d", colorbar=True)
             ax_dw.set_title(f"{label}", fontweight="bold", color="#000000")
             plt.tight_layout()
             st.pyplot(fig_dw)
@@ -1250,7 +1276,7 @@ elif active_page == "ROC Curves & AUC":
     )
 
     fig_roc, ax_roc = plt.subplots(figsize=(8, 5.2))
-    roc_colors = ["#4C1D95", "#7C3AED", "#C026D3", "#A855F7"]
+    roc_colors = ["#1E293B", "#475569", "#1E3A5F", "#64748B"]
     for (m_name, (fpr, tpr, roc_auc)), col_hex in zip(roc_results.items(), roc_colors):
         ax_roc.plot(fpr, tpr, lw=2.4, color=col_hex, label=f"{m_name} (AUC = {roc_auc:.3f})")
 
@@ -1308,7 +1334,7 @@ elif active_page == "Visualizations":
             marker="o",
             linewidth=2.6,
             markersize=8,
-            color="#5B21B6",
+            color="#334155",
             label="Avg Monthly Salary (PHP)",
         )
         for idx, row in line_summary.iterrows():
@@ -1321,11 +1347,11 @@ elif active_page == "Visualizations":
                     ha="center",
                     fontsize=8.5,
                     fontweight="bold",
-                    color="#4C1D95",
+                    color="#1E293B",
                 )
         ax_line1.set_title("Salary & Weekly Hours Trend Across Age Brackets", fontweight="bold", color="#000000")
         ax_line1.set_xlabel("Age Bracket", color="#000000")
-        ax_line1.set_ylabel("Avg Monthly Salary (PHP)", color="#5B21B6", fontweight="bold")
+        ax_line1.set_ylabel("Avg Monthly Salary (PHP)", color="#334155", fontweight="bold")
         ax_line1.grid(True, linestyle="--", alpha=0.35)
 
         ax_line2 = ax_line1.twinx()
@@ -1336,10 +1362,10 @@ elif active_page == "Visualizations":
             linestyle="--",
             linewidth=2.0,
             markersize=6,
-            color="#A855F7",
+            color="#64748B",
             label="Avg Hours / Week",
         )
-        ax_line2.set_ylabel("Avg Hours Worked / Week", color="#7C3AED", fontweight="bold")
+        ax_line2.set_ylabel("Avg Hours Worked / Week", color="#475569", fontweight="bold")
         ax_line2.set_ylim(20, 70)
 
         lines_1, labels_1 = ax_line1.get_legend_handles_labels()
@@ -1367,7 +1393,7 @@ elif active_page == "Visualizations":
             corr_df,
             annot=True,
             fmt=".2f",
-            cmap="Purples",
+            cmap="Greys",
             vmin=-1,
             vmax=1,
             center=0,
@@ -1400,9 +1426,9 @@ elif active_page == "Visualizations":
             x="Employment_Status",
             y="Salary_Num",
             order=status_order,
-            palette=PURPLE_PALETTE[: len(status_order)],
+            palette=SOFT_GRAY_PALETTE[: len(status_order)],
             width=0.52,
-            flierprops=dict(marker="o", markersize=5, markerfacecolor="#4C1D95"),
+            flierprops=dict(marker="o", markersize=5, markerfacecolor="#1E293B"),
             ax=ax_box,
         )
         ax_box.set_title("Monthly Salary (PHP) Spread by Employment Status", fontweight="bold", color="#000000")
@@ -1440,9 +1466,9 @@ elif active_page == "Visualizations":
 
         fig_clust, ax_clust = plt.subplots(figsize=(6.8, 4.4))
         cluster_palette = {
-            "Cluster 1: Entry / Lower-Wage": "#C084FC",
-            "Cluster 2: Mid-Tier Workforce": "#7C3AED",
-            "Cluster 3: High-Earning / Experienced": "#4C1D95",
+            "Cluster 1: Entry / Lower-Wage": "#94A3B8",
+            "Cluster 2: Mid-Tier Workforce": "#475569",
+            "Cluster 3: High-Earning / Experienced": "#1E293B",
         }
         sns.scatterplot(
             data=viz_df,
@@ -1462,7 +1488,7 @@ elif active_page == "Visualizations":
             c="#F59E0B",
             s=180,
             marker="X",
-            edgecolor="#1E1B4B",
+            edgecolor="#1F2937",
             linewidth=1.5,
             label="Cluster Centroids",
             zorder=5,
@@ -1642,13 +1668,13 @@ elif active_page == "Future Prediction":
             marker="o",
             linewidth=2.8,
             markersize=8,
-            color="#6D28D9",
+            color="#334155",
         )
         ax_fut.fill_between(
             [f"Yr +{y}" for y in years_ahead],
             projected_salaries,
             min(projected_salaries) * 0.92,
-            color="#DDD6FE",
+            color="#CBD5E1",
             alpha=0.45,
         )
         for idx_y, val_y in enumerate(projected_salaries):
@@ -1660,7 +1686,7 @@ elif active_page == "Future Prediction":
                 ha="center",
                 fontsize=8.5,
                 fontweight="bold",
-                color="#1E1B4B",
+                color="#111827",
             )
         ax_fut.set_title("5-Year Future Monthly Salary Projection", fontweight="bold", color="#000000")
         ax_fut.set_xlabel("Forecast Horizon", color="#000000")
