@@ -1190,13 +1190,13 @@ elif active_page == "ROC Curves & AUC":
 
 
 # ---------------------------------------------------------------------------
-# PAGE 5: Confusion Matrix — Poverty and Four Decent Work Models
+# PAGE 5: Confusion Matrix — Four Classifiers & Four Decent Work Models
 # ---------------------------------------------------------------------------
 elif active_page == "Confusion Matrix":
     render_section_header(
         "Page 5 • Error & Classification Breakdown",
         "Confusion Matrices — All Classifiers & Decent Work Models",
-        "Color-coded confusion matrices for Gaussian Naive Bayes, Decision Tree, Logistic Regression, Random Forest, and Poverty Models",
+        "Color-coded confusion matrices for Gaussian Naive Bayes, Decision Tree, Logistic Regression, Random Forest, and Decent Work Models",
     )
 
     st.markdown("#### Classifier Confusion Matrices (Low vs. High)")
@@ -1225,14 +1225,6 @@ elif active_page == "Confusion Matrix":
 
     st.markdown("---")
 
-    _, pov_cm, _, _ = evaluate_models_for_target(
-        labor_df,
-        "Poverty_Vulnerability",
-        ["Poverty_Vulnerability", "Monthly_Salary_PHP"],
-        test_size=test_split_pct / 100.0,
-        random_state=int(seed_val),
-    )
-
     dw_targets = [
         ("1. Decent Work: Low Underemployment", "DW_Low_Underemployment"),
         ("2. Decent Work: Formal Employment", "DW_Formal_Work"),
@@ -1258,18 +1250,6 @@ elif active_page == "Confusion Matrix":
             random_state=int(seed_val),
         )
         dw_cms[label] = cm_dict[selected_predictive_model]
-
-    st.markdown("#### Poverty Model Confusion Matrix")
-    fig_pov, ax_pov = plt.subplots(figsize=(5.5, 3.8))
-    disp_pov = ConfusionMatrixDisplay(
-        confusion_matrix=pov_cm[selected_predictive_model],
-        display_labels=["Non-Poor", "Vulnerable"],
-    )
-    disp_pov.plot(ax=ax_pov, cmap="Purples", values_format="d", colorbar=True)
-    ax_pov.set_title(f"Poverty Model ({selected_predictive_model})", fontweight="bold", color="#000000")
-    plt.tight_layout()
-    st.pyplot(fig_pov)
-    plt.close(fig_pov)
 
     st.markdown("#### Four Decent Work Models Confusion Matrices")
     if is_mobile:
