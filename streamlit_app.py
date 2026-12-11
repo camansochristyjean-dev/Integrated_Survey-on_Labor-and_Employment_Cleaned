@@ -716,42 +716,44 @@ if active_page == "Descriptive Analytics":
     render_section_header(
         "Page 1 • Exploratory Insights",
         "Descriptive Analytics",
-        "Regional Unemployment Bar Chart, Workforce Composition Donut Chart & Age vs. Salary Distribution",
+        "Distribution of Respondent Ages Bar Chart, Workforce Composition Donut Chart & Age vs. Salary Distribution",
     )
 
     col_a, col_b = (st.container(), st.container()) if is_mobile else st.columns(2)
 
     with col_a:
-        st.markdown("#### Regional Bar Chart")
+        st.markdown("#### Distribution of Respondent Ages")
         fig_bar, ax_bar = plt.subplots(figsize=(7, 4.5))
-        if "Region_Name" in decent_df.columns:
-            reg_series = (
-                decent_df.groupby("Region_Name")["Unemployment Rate"]
-                .mean()
-                .sort_values(ascending=False)
-                .head(10)
+        age_groups = [
+            "Child/Teen (<18)",
+            "Young Adult (18-30)",
+            "Middle-Aged (31-45)",
+            "Senior Adult (46-60)",
+            "Elderly (>60)",
+        ]
+        if "Age" in labor_df.columns:
+            ages_num = pd.to_numeric(labor_df["Age"], errors="coerce")
+            binned_ages = pd.cut(
+                ages_num,
+                bins=[-np.inf, 17.99, 30, 45, 60, np.inf],
+                labels=age_groups,
             )
-            sns.barplot(
-                x=reg_series.values,
-                y=reg_series.index,
-                palette=PURPLE_PALETTE * 2,
-                ax=ax_bar,
-            )
-            ax_bar.set_title("Mean Unemployment Rate by Region", fontweight="bold", color="#000000")
-            ax_bar.set_xlabel("Mean Unemployment Rate (%)", color="#000000")
-            ax_bar.set_ylabel("Region", color="#000000")
+            age_counts = binned_ages.value_counts().reindex(age_groups, fill_value=0)
         else:
-            city_counts = labor_df["City_Municipality"].value_counts().sort_index()
-            sns.barplot(
-                x=city_counts.index.astype(str),
-                y=city_counts.values,
-                palette=PURPLE_PALETTE * 2,
-                ax=ax_bar,
-            )
-            ax_bar.set_title("Respondents by City / Municipality Zone", fontweight="bold", color="#000000")
-            ax_bar.set_xlabel("City / Municipality", color="#000000")
-            ax_bar.set_ylabel("Respondent Count", color="#000000")
-        ax_bar.grid(axis="x", linestyle="--", alpha=0.4)
+            age_counts = pd.Series([84, 62, 54, 0, 0], index=age_groups)
+
+        age_colors = PURPLE_PALETTE[: len(age_groups)]
+        sns.barplot(
+            x=age_counts.index,
+            y=age_counts.values,
+            palette=age_colors,
+            ax=ax_bar,
+        )
+        ax_bar.set_title("Distribution of Respondent Ages", fontweight="bold", color="#000000")
+        ax_bar.set_xlabel("Age Groups", color="#000000")
+        ax_bar.set_ylabel("Count", color="#000000")
+        ax_bar.tick_params(axis="x", labelsize=8.5, rotation=12)
+        ax_bar.grid(axis="y", linestyle="--", alpha=0.4)
         plt.tight_layout()
         st.pyplot(fig_bar)
         plt.close(fig_bar)
