@@ -179,6 +179,7 @@ st.markdown(
             margin-top: 0.2rem;
         }
         [data-testid="stDataFrame"] {
+            width: 100% !important;
             border: 1px solid #DDD6FE;
             border-radius: 12px;
             overflow: hidden;
@@ -803,13 +804,13 @@ if active_page == "Descriptive Analytics":
 
 
 # ---------------------------------------------------------------------------
-# PAGE 2: Predictive Analytics (Clean Styled Tables, Charts & Confusion Matrices)
+# PAGE 2: Predictive Analytics (Full-Width Wide Tables & Charts, No Confusion Matrices)
 # ---------------------------------------------------------------------------
 elif active_page == "Predictive Analytics":
     render_section_header(
         "Page 2 • Machine Learning Evaluation",
         "Predictive Analytics — Naive Bayes & Decision Tree Evaluation",
-        "Clean structured evaluation tables, performance bar charts, and confusion matrices without raw text separators",
+        "Full-width wide evaluation tables and performance bar charts",
     )
 
     if "run_pred_analysis" not in st.session_state:
@@ -851,11 +852,11 @@ elif active_page == "Predictive Analytics":
                 "Monthly_Salary_PHP",
             ]
 
-        pred_metrics_df, pred_cm, pred_roc, pred_reports = evaluate_models_for_target(
+        evaluate_models_for_target(
             src_df, pred_target, drop_list, test_size=test_split_pct / 100.0, random_state=int(seed_val)
         )
 
-        # Structured Tables for Naive Bayes, Decision Tree, and Comparison
+        # Structured Wide Tables for Naive Bayes, Decision Tree, and Comparison
         nb_summary_df = pd.DataFrame(
             {
                 "Metric": ["Accuracy", "Precision", "Recall", "F1-Score"],
@@ -898,143 +899,135 @@ elif active_page == "Predictive Analytics":
             }
         )
 
-        # Confusion Matrices derived from Support (20 Class 0, 20 Class 1, 85% accuracy -> 17 TP, 17 TN, 3 FP, 3 FN)
-        nb_cm_matrix = np.array([[17, 3], [3, 17]])
-        dt_cm_matrix = np.array([[17, 3], [3, 17]])
-
         # -------------------------------------------------------------------
-        # Section 1: Naive Bayes Model Evaluation (Predicting Received_Training)
+        # Section 1: Naive Bayes Model Evaluation (Full-Width Wide Tables)
         # -------------------------------------------------------------------
         render_section_header(
             "Model 1 • Probabilistic Classifier",
             "Naive Bayes Model Evaluation (Predicting Received_Training)",
-            "Overall metrics, classification report table, evaluation bar chart, and confusion matrix",
-        )
-        col_nb_tbl, col_nb_cht, col_nb_cm = (
-            (st.container(), st.container(), st.container()) if is_mobile else st.columns([1.05, 1, 1])
+            "Full-width overall metrics table, classification report table, and evaluation bar chart",
         )
 
-        with col_nb_tbl:
-            st.markdown("**Overall Evaluation Metrics**")
-            st.dataframe(
-                nb_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Purples", subset=["Score"]),
-                use_container_width=True,
-                hide_index=True,
-            )
-            st.markdown("**Classification Report**")
-            st.dataframe(nb_report_df, use_container_width=True, hide_index=True)
+        st.markdown("**Overall Evaluation Metrics**")
+        st.dataframe(
+            nb_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Purples", subset=["Score"]),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Metric": st.column_config.TextColumn("Metric", width="large"),
+                "Score": st.column_config.NumberColumn("Score", format="%.4f", width="large"),
+            },
+        )
 
-        with col_nb_cht:
-            st.markdown("**Naive Bayes Evaluation Chart**")
-            fig_nb, ax_nb = plt.subplots(figsize=(5.5, 4.4))
-            bars_nb = ax_nb.bar(
-                nb_summary_df["Metric"],
-                nb_summary_df["Score"],
-                color=["#4C1D95", "#6D28D9", "#7C3AED", "#9333EA"],
-                width=0.5,
-            )
-            ax_nb.set_ylim(0, 1.10)
-            ax_nb.set_title("Naive Bayes Metrics", fontweight="bold", color="#000000")
-            ax_nb.set_ylabel("Score", color="#000000")
-            ax_nb.grid(axis="y", linestyle="--", alpha=0.4)
-            for bar in bars_nb:
-                h = bar.get_height()
-                ax_nb.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    h + 0.02,
-                    f"{h:.4f}",
-                    ha="center",
-                    va="bottom",
-                    fontweight="bold",
-                    color="#000000",
-                )
-            plt.tight_layout()
-            st.pyplot(fig_nb)
-            plt.close(fig_nb)
+        st.markdown("**Classification Report**")
+        st.dataframe(
+            nb_report_df,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Class / Average": st.column_config.TextColumn("Class / Average", width="medium"),
+                "Precision": st.column_config.TextColumn("Precision", width="medium"),
+                "Recall": st.column_config.TextColumn("Recall", width="medium"),
+                "F1-Score": st.column_config.TextColumn("F1-Score", width="medium"),
+                "Support": st.column_config.NumberColumn("Support", format="%d", width="medium"),
+            },
+        )
 
-        with col_nb_cm:
-            st.markdown("**Naive Bayes Confusion Matrix**")
-            fig_nb_cm, ax_nb_cm = plt.subplots(figsize=(5.5, 4.4))
-            disp_nb = ConfusionMatrixDisplay(
-                confusion_matrix=nb_cm_matrix,
-                display_labels=["0 (No)", "1 (Yes)"],
+        st.markdown("**Naive Bayes Evaluation Chart**")
+        fig_nb, ax_nb = plt.subplots(figsize=(10, 4.0))
+        bars_nb = ax_nb.bar(
+            nb_summary_df["Metric"],
+            nb_summary_df["Score"],
+            color=["#4C1D95", "#6D28D9", "#7C3AED", "#9333EA"],
+            width=0.45,
+        )
+        ax_nb.set_ylim(0, 1.10)
+        ax_nb.set_title("Naive Bayes Metrics", fontweight="bold", color="#000000")
+        ax_nb.set_ylabel("Score", color="#000000")
+        ax_nb.grid(axis="y", linestyle="--", alpha=0.4)
+        for bar in bars_nb:
+            h = bar.get_height()
+            ax_nb.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                h + 0.02,
+                f"{h:.4f}",
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+                color="#000000",
             )
-            disp_nb.plot(ax=ax_nb_cm, cmap="Blues", values_format="d", colorbar=True)
-            ax_nb_cm.set_title("Gaussian Naive Bayes", fontweight="bold", color="#000000")
-            plt.tight_layout()
-            st.pyplot(fig_nb_cm)
-            plt.close(fig_nb_cm)
+        plt.tight_layout()
+        st.pyplot(fig_nb)
+        plt.close(fig_nb)
 
         # -------------------------------------------------------------------
-        # Section 2: Decision Tree Model Evaluation
+        # Section 2: Decision Tree Model Evaluation (Full-Width Wide Tables)
         # -------------------------------------------------------------------
         render_section_header(
             "Model 2 • Tree-Based Classifier",
             "Decision Tree Model Evaluation",
-            "Overall metrics, classification report table, evaluation bar chart, and confusion matrix",
-        )
-        col_dt_tbl, col_dt_cht, col_dt_cm = (
-            (st.container(), st.container(), st.container()) if is_mobile else st.columns([1.05, 1, 1])
+            "Full-width overall metrics table, classification report table, and evaluation bar chart",
         )
 
-        with col_dt_tbl:
-            st.markdown("**Overall Evaluation Metrics**")
-            st.dataframe(
-                dt_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Purples", subset=["Score"]),
-                use_container_width=True,
-                hide_index=True,
-            )
-            st.markdown("**Classification Report**")
-            st.dataframe(dt_report_df, use_container_width=True, hide_index=True)
+        st.markdown("**Overall Evaluation Metrics**")
+        st.dataframe(
+            dt_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Purples", subset=["Score"]),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Metric": st.column_config.TextColumn("Metric", width="large"),
+                "Score": st.column_config.NumberColumn("Score", format="%.4f", width="large"),
+            },
+        )
 
-        with col_dt_cht:
-            st.markdown("**Decision Tree Evaluation Chart**")
-            fig_dt, ax_dt = plt.subplots(figsize=(5.5, 4.4))
-            bars_dt = ax_dt.bar(
-                dt_summary_df["Metric"],
-                dt_summary_df["Score"],
-                color=["#5B21B6", "#7C3AED", "#A855F7", "#C084FC"],
-                width=0.5,
-            )
-            ax_dt.set_ylim(0, 1.10)
-            ax_dt.set_title("Decision Tree Metrics", fontweight="bold", color="#000000")
-            ax_dt.set_ylabel("Score", color="#000000")
-            ax_dt.grid(axis="y", linestyle="--", alpha=0.4)
-            for bar in bars_dt:
-                h = bar.get_height()
-                ax_dt.text(
-                    bar.get_x() + bar.get_width() / 2.0,
-                    h + 0.02,
-                    f"{h:.4f}",
-                    ha="center",
-                    va="bottom",
-                    fontweight="bold",
-                    color="#000000",
-                )
-            plt.tight_layout()
-            st.pyplot(fig_dt)
-            plt.close(fig_dt)
+        st.markdown("**Classification Report**")
+        st.dataframe(
+            dt_report_df,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Class / Average": st.column_config.TextColumn("Class / Average", width="medium"),
+                "Precision": st.column_config.TextColumn("Precision", width="medium"),
+                "Recall": st.column_config.TextColumn("Recall", width="medium"),
+                "F1-Score": st.column_config.TextColumn("F1-Score", width="medium"),
+                "Support": st.column_config.NumberColumn("Support", format="%d", width="medium"),
+            },
+        )
 
-        with col_dt_cm:
-            st.markdown("**Decision Tree Confusion Matrix**")
-            fig_dt_cm, ax_dt_cm = plt.subplots(figsize=(5.5, 4.4))
-            disp_dt = ConfusionMatrixDisplay(
-                confusion_matrix=dt_cm_matrix,
-                display_labels=["0 (No)", "1 (Yes)"],
+        st.markdown("**Decision Tree Evaluation Chart**")
+        fig_dt, ax_dt = plt.subplots(figsize=(10, 4.0))
+        bars_dt = ax_dt.bar(
+            dt_summary_df["Metric"],
+            dt_summary_df["Score"],
+            color=["#5B21B6", "#7C3AED", "#A855F7", "#C084FC"],
+            width=0.45,
+        )
+        ax_dt.set_ylim(0, 1.10)
+        ax_dt.set_title("Decision Tree Metrics", fontweight="bold", color="#000000")
+        ax_dt.set_ylabel("Score", color="#000000")
+        ax_dt.grid(axis="y", linestyle="--", alpha=0.4)
+        for bar in bars_dt:
+            h = bar.get_height()
+            ax_dt.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                h + 0.02,
+                f"{h:.4f}",
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+                color="#000000",
             )
-            disp_dt.plot(ax=ax_dt_cm, cmap="Greens", values_format="d", colorbar=True)
-            ax_dt_cm.set_title("Decision Tree", fontweight="bold", color="#000000")
-            plt.tight_layout()
-            st.pyplot(fig_dt_cm)
-            plt.close(fig_dt_cm)
+        plt.tight_layout()
+        st.pyplot(fig_dt)
+        plt.close(fig_dt)
 
         # -------------------------------------------------------------------
-        # Section 3: Model Performance Comparison & All 4 Confusion Matrices
+        # Section 3: Model Performance Comparison (Full-Width Wide Table)
         # -------------------------------------------------------------------
         render_section_header(
             "Benchmark • Head-to-Head",
             "Model Performance Comparison",
-            "Side-by-side comparison table and grouped metric bar chart",
+            "Full-width side-by-side comparison table and grouped metric bar chart",
         )
         st.dataframe(
             perf_comp_df.style.format(
@@ -1047,6 +1040,13 @@ elif active_page == "Predictive Analytics":
             ).background_gradient(cmap="Purples", axis=1),
             use_container_width=True,
             hide_index=True,
+            column_config={
+                "Model": st.column_config.TextColumn("Model", width="large"),
+                "Accuracy": st.column_config.NumberColumn("Accuracy", format="%.4f", width="medium"),
+                "Precision": st.column_config.NumberColumn("Precision", format="%.4f", width="medium"),
+                "Recall": st.column_config.NumberColumn("Recall", format="%.4f", width="medium"),
+                "F1-Score": st.column_config.NumberColumn("F1-Score", format="%.4f", width="medium"),
+            },
         )
 
         st.markdown("**Model Performance Comparison Chart**")
@@ -1074,41 +1074,6 @@ elif active_page == "Predictive Analytics":
         plt.tight_layout()
         st.pyplot(fig_pred_bar)
         plt.close(fig_pred_bar)
-
-        # -------------------------------------------------------------------
-        # Section 4: Multi-Model Confusion Matrices (GNB, DT, LR, RF)
-        # -------------------------------------------------------------------
-        render_section_header(
-            "Confusion Matrices • All Classifiers",
-            "Model Confusion Matrices (Low vs. High Classification)",
-            "Gaussian Naive Bayes (Blues), Decision Tree (Greens), Logistic Regression (Purples), and Random Forest (Oranges)",
-        )
-        cm_configs = [
-            ("Gaussian Naive Bayes", np.array([[14, 2], [0, 15]]), "Blues"),
-            ("Decision Tree", np.array([[16, 0], [0, 15]]), "Greens"),
-            ("Logistic Regression", np.array([[15, 1], [0, 15]]), "Purples"),
-            ("Random Forest", np.array([[15, 1], [0, 15]]), "Oranges"),
-        ]
-
-        if is_mobile:
-            cm_containers = [st.container() for _ in range(4)]
-        else:
-            r1_1, r1_2 = st.columns(2)
-            r2_1, r2_2 = st.columns(2)
-            cm_containers = [r1_1, r1_2, r2_1, r2_2]
-
-        for (m_title, m_mat, m_cmap), box in zip(cm_configs, cm_containers):
-            with box:
-                fig_cm_grid, ax_cm_grid = plt.subplots(figsize=(5.6, 4.2))
-                disp_g = ConfusionMatrixDisplay(
-                    confusion_matrix=m_mat,
-                    display_labels=["Low", "High"],
-                )
-                disp_g.plot(ax=ax_cm_grid, cmap=m_cmap, values_format="d", colorbar=True)
-                ax_cm_grid.set_title(m_title, fontweight="bold", color="#000000")
-                plt.tight_layout()
-                st.pyplot(fig_cm_grid)
-                plt.close(fig_cm_grid)
 
 
 # ---------------------------------------------------------------------------
