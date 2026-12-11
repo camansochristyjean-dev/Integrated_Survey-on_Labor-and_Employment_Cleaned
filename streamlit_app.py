@@ -17,7 +17,8 @@ from sklearn.impute import SimpleImputer
 from sklearn.naive_bayes import GaussianNB
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.cluster import KMeans
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -639,6 +640,7 @@ PAGES = [
     "Comparison Matrix",
     "Confusion Matrix",
     "ROC Curves & AUC",
+    "Visualizations",
     "Dataset",
 ]
 
@@ -1265,11 +1267,416 @@ elif active_page == "ROC Curves & AUC":
 
 
 # ---------------------------------------------------------------------------
+# PAGE: Visualizations (Line Chart, Heatmap, Box Plot, Cluster Plot & Future Prediction)
+# ---------------------------------------------------------------------------
+elif active_page == "Visualizations":
+    render_section_header(
+        "Page 6 • Advanced Visual Analytics & Forecasting",
+        "Visualizations — Line Chart, Heatmap, Box Plot, Cluster Plot & Future Prediction",
+        "Connected directly to the Integrated Survey on Labor and Employment dataset",
+    )
+
+    viz_df = labor_df.copy()
+    viz_df["Age_Num"] = pd.to_numeric(viz_df["Age"], errors="coerce")
+    viz_df["Hours_Num"] = pd.to_numeric(viz_df["Hours_Worked_Per_Week"], errors="coerce")
+    viz_df["City_Num"] = pd.to_numeric(viz_df["City_Municipality"], errors="coerce")
+    viz_df["Salary_Num"] = pd.to_numeric(viz_df["Monthly_Salary_Cleaned"], errors="coerce")
+
+    # Row 1: Line Chart & Correlation Heatmap
+    v_col1, v_col2 = (st.container(), st.container()) if is_mobile else st.columns(2)
+
+    with v_col1:
+        st.markdown("#### Line Chart: Average Monthly Salary & Hours by Age Group")
+        age_bins = [0, 17, 25, 35, 45, 65]
+        age_labels = ["<18", "18–25", "26–35", "36–45", "46+"]
+        viz_df["Age_Bracket"] = pd.cut(viz_df["Age_Num"], bins=age_bins, labels=age_labels)
+        line_summary = (
+            viz_df.groupby("Age_Bracket", observed=False)
+            .agg(
+                Avg_Salary=("Salary_Num", "mean"),
+                Avg_Hours=("Hours_Num", "mean"),
+                Respondents=("Respondent_ID", "count"),
+            )
+            .reset_index()
+        )
+
+        fig_line, ax_line1 = plt.subplots(figsize=(6.8, 4.4))
+        ax_line1.plot(
+            line_summary["Age_Bracket"].astype(str),
+            line_summary["Avg_Salary"],
+            marker="o",
+            linewidth=2.6,
+            markersize=8,
+            color="#5B21B6",
+            label="Avg Monthly Salary (PHP)",
+        )
+        for idx, row in line_summary.iterrows():
+            if pd.notna(row["Avg_Salary"]):
+                ax_line1.annotate(
+                    f"₱{row['Avg_Salary']:,.0f}",
+                    (idx, row["Avg_Salary"]),
+                    textcoords="offset points",
+                    xytext=(0, 8),
+                    ha="center",
+                    fontsize=8.5,
+                    fontweight="bold",
+                    color="#4C1D95",
+                )
+        ax_line1.set_title("Salary & Weekly Hours Trend Across Age Brackets", fontweight="bold", color="#000000")
+        ax_line1.set_xlabel("Age Bracket", color="#000000")
+        ax_line1.set_ylabel("Avg Monthly Salary (PHP)", color="#5B21B6", fontweight="bold")
+        ax_line1.grid(True, linestyle="--", alpha=0.35)
+
+        ax_line2 = ax_line1.twinx()
+        ax_line2.plot(
+            line_summary["Age_Bracket"].astype(str),
+            line_summary["Avg_Hours"],
+            marker="s",
+            linestyle="--",
+            linewidth=2.0,
+            markersize=6,
+            color="#A855F7",
+            label="Avg Hours / Week",
+        )
+        ax_line2.set_ylabel("Avg Hours Worked / Week", color="#7C3AED", fontweight="bold")
+        ax_line2.set_ylim(20, 70)
+
+        lines_1, labels_1 = ax_line1.get_legend_handles_labels()
+        lines_2, labels_2 = ax_line2.get_legend_handles_labels()
+        ax_line1.legend(lines_1 + lines_2, labels_1 + labels_2, loc="upper left", fontsize=8.5)
+        plt.tight_layout()
+        st.pyplot(fig_line)
+        plt.close(fig_line)
+
+    with v_col2:
+        st.markdown("#### Heatmap: Feature Correlation Matrix")
+        corr_df = pd.DataFrame(
+            {
+                "Age": viz_df["Age_Num"],
+                "City Code": viz_df["City_Num"],
+                "Monthly Salary": viz_df["Salary_Num"],
+                "Hours / Week": viz_df["Hours_Num"],
+                "Benefits (SSS)": viz_df["With_SSS_PhilHealth_PagIBIG"].astype(str).str.lower().eq("yes").astype(int),
+                "Training": viz_df["Training_Binary"],
+            }
+        ).corr()
+
+        fig_heat, ax_heat = plt.subplots(figsize=(6.8, 4.4))
+        sns.heatmap(
+            corr_df,
+            annot=True,
+            fmt=".2f",
+            cmap="Purples",
+            vmin=-1,
+            vmax=1,
+            center=0,
+            linewidths=1,
+            linecolor="#FFFFFF",
+            cbar_kws={"shrink": 0.82},
+            ax=ax_heat,
+        )
+        ax_heat.set_title("Correlation Heatmap — Labor & Employment Variables", fontweight="bold", color="#000000")
+        ax_heat.tick_params(axis="x", rotation=22, labelsize=8.5)
+        ax_heat.tick_params(axis="y", rotation=0, labelsize=8.5)
+        plt.tight_layout()
+        st.pyplot(fig_heat)
+        plt.close(fig_heat)
+
+    # Row 2: Box Plot & Cluster Plot
+    v_col3, v_col4 = (st.container(), st.container()) if is_mobile else st.columns(2)
+
+    with v_col3:
+        st.markdown("#### Box Plot: Monthly Salary Distribution by Employment Status")
+        fig_box, ax_box = plt.subplots(figsize=(6.8, 4.4))
+        status_order = (
+            viz_df.groupby("Employment_Status")["Salary_Num"]
+            .median()
+            .sort_values(ascending=False)
+            .index.tolist()
+        )
+        sns.boxplot(
+            data=viz_df,
+            x="Employment_Status",
+            y="Salary_Num",
+            order=status_order,
+            palette=PURPLE_PALETTE[: len(status_order)],
+            width=0.52,
+            flierprops=dict(marker="o", markersize=5, markerfacecolor="#4C1D95"),
+            ax=ax_box,
+        )
+        ax_box.set_title("Monthly Salary (PHP) Spread by Employment Status", fontweight="bold", color="#000000")
+        ax_box.set_xlabel("Employment Status", color="#000000")
+        ax_box.set_ylabel("Monthly Salary (PHP)", color="#000000")
+        ax_box.tick_params(axis="x", rotation=15, labelsize=8.5)
+        ax_box.grid(axis="y", linestyle="--", alpha=0.4)
+        plt.tight_layout()
+        st.pyplot(fig_box)
+        plt.close(fig_box)
+
+    with v_col4:
+        st.markdown("#### Cluster Plot: K-Means Workforce Segmentation (Age vs. Salary)")
+        cluster_features = viz_df[["Age_Num", "Salary_Num", "Hours_Num"]].fillna(
+            viz_df[["Age_Num", "Salary_Num", "Hours_Num"]].median()
+        )
+        scaler_km = StandardScaler()
+        scaled_km = scaler_km.fit_transform(cluster_features)
+        kmeans_model = KMeans(n_clusters=3, random_state=int(seed_val), n_init=10)
+        viz_df["Workforce_Cluster"] = kmeans_model.fit_predict(scaled_km)
+
+        # Order clusters by mean salary for clear naming
+        cluster_order = (
+            viz_df.groupby("Workforce_Cluster")["Salary_Num"]
+            .mean()
+            .sort_values()
+            .index.tolist()
+        )
+        cluster_names = {
+            cluster_order[0]: "Cluster 1: Entry / Lower-Wage",
+            cluster_order[1]: "Cluster 2: Mid-Tier Workforce",
+            cluster_order[2]: "Cluster 3: High-Earning / Experienced",
+        }
+        viz_df["Cluster_Label"] = viz_df["Workforce_Cluster"].map(cluster_names)
+
+        fig_clust, ax_clust = plt.subplots(figsize=(6.8, 4.4))
+        cluster_palette = {
+            "Cluster 1: Entry / Lower-Wage": "#C084FC",
+            "Cluster 2: Mid-Tier Workforce": "#7C3AED",
+            "Cluster 3: High-Earning / Experienced": "#4C1D95",
+        }
+        sns.scatterplot(
+            data=viz_df,
+            x="Age_Num",
+            y="Salary_Num",
+            hue="Cluster_Label",
+            palette=cluster_palette,
+            s=70,
+            alpha=0.85,
+            edgecolor="#FFFFFF",
+            ax=ax_clust,
+        )
+        centers_orig = scaler_km.inverse_transform(kmeans_model.cluster_centers_)
+        ax_clust.scatter(
+            centers_orig[:, 0],
+            centers_orig[:, 1],
+            c="#F59E0B",
+            s=180,
+            marker="X",
+            edgecolor="#1E1B4B",
+            linewidth=1.5,
+            label="Cluster Centroids",
+            zorder=5,
+        )
+        ax_clust.set_title("K-Means Workforce Clusters (Age vs. Monthly Salary)", fontweight="bold", color="#000000")
+        ax_clust.set_xlabel("Age (Years)", color="#000000")
+        ax_clust.set_ylabel("Monthly Salary (PHP)", color="#000000")
+        ax_clust.legend(loc="upper left", fontsize=8)
+        ax_clust.grid(True, linestyle="--", alpha=0.35)
+        plt.tight_layout()
+        st.pyplot(fig_clust)
+        plt.close(fig_clust)
+
+    st.markdown("---")
+
+    # Row 3: Future Prediction Engine Connected to Integrated Survey on Labor and Employment
+    render_section_header(
+        "Forecasting • Dataset-Trained Predictor",
+        "Future Prediction — Salary & Training / Benefits Outlook (Integrated Survey Dataset)",
+        "Predict projected monthly salary, training likelihood, and social protection eligibility from respondent attributes",
+    )
+
+    feature_cols_pred = [
+        "Age",
+        "Sex",
+        "City_Municipality",
+        "Industry",
+        "Occupation",
+        "Educational_Attainment",
+        "Employment_Status",
+        "Hours_Worked_Per_Week",
+        "With_SSS_PhilHealth_PagIBIG",
+        "Received_Training",
+    ]
+    available_pred_cols = [c for c in feature_cols_pred if c in viz_df.columns]
+
+    X_sal_df = viz_df[available_pred_cols].copy()
+    y_sal = viz_df["Salary_Num"].values
+
+    num_sal_cols = X_sal_df.select_dtypes(include=[np.number]).columns.tolist()
+    cat_sal_cols = [c for c in X_sal_df.columns if c not in num_sal_cols]
+    for c in cat_sal_cols:
+        X_sal_df[c] = X_sal_df[c].astype(str)
+
+    sal_preprocessor = ColumnTransformer(
+        transformers=[
+            ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num_sal_cols),
+            ("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")), ("ohe", OneHotEncoder(handle_unknown="ignore"))]), cat_sal_cols),
+        ]
+    )
+    sal_regressor = Pipeline(
+        [
+            ("prep", sal_preprocessor),
+            ("rf", RandomForestRegressor(n_estimators=150, random_state=int(seed_val))),
+        ]
+    )
+    sal_regressor.fit(X_sal_df, y_sal)
+
+    # Also train a classifier on the same survey features to predict future training / benefit readiness
+    y_train_target = viz_df["Training_Binary"].values
+    train_clf_pipe = Pipeline(
+        [
+            ("prep", sal_preprocessor),
+            ("rf_clf", RandomForestClassifier(n_estimators=150, random_state=int(seed_val))),
+        ]
+    )
+    train_clf_pipe.fit(X_sal_df, y_train_target)
+
+    p_c1, p_c2, p_c3 = st.columns(3)
+    with p_c1:
+        in_age = st.slider("Respondent Age", min_value=15, max_value=65, value=28, key="viz_pred_age")
+        in_sex = st.selectbox("Sex", sorted(viz_df["Sex"].dropna().astype(str).unique().tolist()), key="viz_pred_sex")
+        in_city = st.selectbox(
+            "City / Municipality Code",
+            sorted(viz_df["City_Municipality"].dropna().unique().tolist()),
+            key="viz_pred_city",
+        )
+        in_hours = st.slider("Hours Worked Per Week", min_value=20, max_value=70, value=40, step=5, key="viz_pred_hours")
+    with p_c2:
+        in_industry = st.selectbox(
+            "Industry",
+            sorted(viz_df["Industry"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_ind",
+        )
+        in_occ = st.selectbox(
+            "Occupation",
+            sorted(viz_df["Occupation"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_occ",
+        )
+        in_edu = st.selectbox(
+            "Educational Attainment",
+            sorted(viz_df["Educational_Attainment"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_edu",
+        )
+    with p_c3:
+        in_status = st.selectbox(
+            "Employment Status",
+            sorted(viz_df["Employment_Status"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_status",
+        )
+        in_sss = st.selectbox(
+            "With SSS / PhilHealth / Pag-IBIG",
+            sorted(viz_df["With_SSS_PhilHealth_PagIBIG"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_sss",
+        )
+        in_train = st.selectbox(
+            "Current Training Status",
+            sorted(viz_df["Received_Training"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_train",
+        )
+
+    sample_input = pd.DataFrame(
+        [
+            {
+                "Age": in_age,
+                "Sex": in_sex,
+                "City_Municipality": in_city,
+                "Industry": in_industry,
+                "Occupation": in_occ,
+                "Educational_Attainment": in_edu,
+                "Employment_Status": in_status,
+                "Hours_Worked_Per_Week": in_hours,
+                "With_SSS_PhilHealth_PagIBIG": in_sss,
+                "Received_Training": in_train,
+            }
+        ]
+    )[available_pred_cols]
+
+    predicted_current_salary = float(sal_regressor.predict(sample_input)[0])
+    training_prob = float(train_clf_pipe.predict_proba(sample_input)[0][1]) * 100.0
+
+    # Project 5-year career & salary growth trajectory based on dataset age-salary curve
+    years_ahead = [0, 1, 2, 3, 4, 5]
+    projected_salaries = []
+    for yr_offset in years_ahead:
+        future_row = sample_input.copy()
+        future_row["Age"] = min(65, in_age + yr_offset)
+        if yr_offset >= 2 and in_status in ["Probationary", "Casual", "Contractual", "Project-based"]:
+            if "Regular" in viz_df["Employment_Status"].astype(str).unique():
+                future_row["Employment_Status"] = "Regular"
+        if yr_offset >= 1:
+            future_row["Received_Training"] = "Yes"
+        base_pred = float(sal_regressor.predict(future_row)[0])
+        # Blend dataset structural prediction with gradual 3.5% annual tenure progression
+        blended_pred = base_pred * ((1.035) ** yr_offset)
+        projected_salaries.append(round(blended_pred, 2))
+
+    f_m1, f_m2, f_m3 = st.columns(3)
+    f_m1.metric("Predicted Baseline Monthly Salary", f"₱{predicted_current_salary:,.2f}")
+    f_m2.metric(
+        "Projected 5-Year Monthly Salary",
+        f"₱{projected_salaries[-1]:,.2f}",
+        delta=f"+₱{projected_salaries[-1] - predicted_current_salary:,.2f}",
+    )
+    f_m3.metric("Training Readiness Probability", f"{training_prob:.1f}%")
+
+    forecast_df = pd.DataFrame(
+        {
+            "Projection Year": [f"Year +{y} (Age {min(65, in_age + y)})" for y in years_ahead],
+            "Projected Monthly Salary (PHP)": projected_salaries,
+        }
+    )
+
+    f_col_chart, f_col_table = (st.container(), st.container()) if is_mobile else st.columns([1.3, 1.0])
+    with f_col_chart:
+        fig_fut, ax_fut = plt.subplots(figsize=(7.2, 3.8))
+        ax_fut.plot(
+            [f"Yr +{y}" for y in years_ahead],
+            projected_salaries,
+            marker="o",
+            linewidth=2.8,
+            markersize=8,
+            color="#6D28D9",
+        )
+        ax_fut.fill_between(
+            [f"Yr +{y}" for y in years_ahead],
+            projected_salaries,
+            min(projected_salaries) * 0.92,
+            color="#DDD6FE",
+            alpha=0.45,
+        )
+        for idx_y, val_y in enumerate(projected_salaries):
+            ax_fut.annotate(
+                f"₱{val_y:,.0f}",
+                (idx_y, val_y),
+                textcoords="offset points",
+                xytext=(0, 8),
+                ha="center",
+                fontsize=8.5,
+                fontweight="bold",
+                color="#1E1B4B",
+            )
+        ax_fut.set_title("5-Year Future Monthly Salary Projection", fontweight="bold", color="#000000")
+        ax_fut.set_xlabel("Forecast Horizon", color="#000000")
+        ax_fut.set_ylabel("Projected Salary (PHP)", color="#000000")
+        ax_fut.grid(True, linestyle="--", alpha=0.4)
+        plt.tight_layout()
+        st.pyplot(fig_fut)
+        plt.close(fig_fut)
+
+    with f_col_table:
+        st.markdown("**Projected Salary Schedule**")
+        st.dataframe(
+            forecast_df.style.format({"Projected Monthly Salary (PHP)": "₱{:,.2f}"}),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+
+# ---------------------------------------------------------------------------
 # PAGE 6: Dataset Explorer
 # ---------------------------------------------------------------------------
 elif active_page == "Dataset":
     render_section_header(
-        "Page 6 • Raw & Processed Data",
+        "Page 7 • Raw & Processed Data",
         "Dataset Explorer — Labor Survey & Decent Work Datasets",
         "Inspect rows, check missing values, and export clean CSV tables",
     )
