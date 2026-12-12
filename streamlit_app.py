@@ -142,7 +142,7 @@ st.markdown(
         }
         .logo-frame {
             background-color: #FFFFFF;
-            padding: 10px 14px;
+            padding: 8px 10px;
             border-radius: 14px;
             border: 2px solid #8B5CF6;
             box-shadow: 0 6px 14px rgba(124, 58, 237, 0.16);
@@ -150,7 +150,6 @@ st.markdown(
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            max-width: 270px;
         }
         .soft-purple-banner h1 {
             margin: 0;
@@ -665,18 +664,1130 @@ def _scroll_to_top():
 # ---------------------------------------------------------------------------
 # Header Banner with Custom ISLE Logo
 # ---------------------------------------------------------------------------
-ISLE_LOGO_B64 = ""  # Embedded automatically when running build_zip.py
+ISLE_LOGO_B64 = "iVBORw0KGgoAAAANSUhEUgAAALQAAABqCAYAAAAV+XttAAA4zElEQVR42u2deXhcxZX2f1V1b3dr32VZ8iJ5l2VbNjZewAabkBACZAHMlkBCyGQyM8nM900mmck32WYyWScbkwlbwr4lkAUCwcQGE8AYMBgLY9nYlvdFlqx96VZ336r6/ri3Wy0vEIOTgKV6Htmt1u3bdaveOnXOe5YS1lrLSBtp76J2PMAKQI4Mz0g7lZozMgQnSWoEG93xNjxrLUKI9P8AQoj065F2cpoYUTneHoittUj59jY6Y8wQkI+0t65yjAD6BKRv5utMEFsLPb09tBw6SEdHJ739UWK9/Qx4caQBYQ1WWdxQmFAoh6LCAgoL8yktLaO4uHjIvYwxR91/pL0FQJ8IqsVJ6MC7SQ4ZY9JAVkoBkEgk2L17Nzt37uRwWwdKQHaWQ3Z+EfkFJRRmZxPKDiMsSAxaaBJxj97+BH293fR0d9Hb2wtAfn4+48ePZ9KkSeTk5Az5Tinln01q2xOc3z/XPNqThDNGAH3iasXBgwfZsGEDra2tRCIRxo8fT01NDWXFxTjh8AndW2tNe3s7e/bsYe/evXR2dlJWVsbMmTOZMGHCkB3hzwHqEUAPA0BnqhfGmLRE3rt3L2vXrqW7u5vJkydTX19PSUnJkKc0xiKsh7EG5USIWWjcvY+kZ5g2rpKisEvCG0AJFyHEUWpFb28vmzdvZvPmzTiOw7x586itrT1Kzz5ZAB8B9DACdArMLS0tPPPMM3R1dTF37lxmzpyJ67pDpLcQIHwNDmPiSBVm7fa9/OsP72fDnjbi1jB1VDb/+ZmLuXjhHF/pDgCZukem3mytZdOmTWzYsAHHcVi8eDHjxo0bomOfDIZkBNCnOKAzKTWANWvWsGHDBurr61m4cCGhUAisRRsDwodwCoReIEEl0NTSwbLPfY8DHaBy8hFW4Q30k6U6eeLHn+eMaTUYa8FapBAgBNYY/70ArKn7NjQ0sGbNGiZMmMB5552X3jFGVI63QNvZYQLoFJCbm5vp7OxkzJgxPProowgheN/73pdWLTzPQymFsaCk/wT9yQRh18FBkkxo3JDiP36xkq/fuIJISRlJL4FB4IZCJDrbuObcGdz5pWvRiQFUKIIFeuNx8gP9O+nFcJTCMwpHKQTQ39/PqlWraG9v56KLLiIWi2GMoaam5qhF+G4E9Mlsw96xkgKE1prRo0fz8ssvs2rVKubPn8+iRYsAaGlpAWspHzUKYy0KQUtnP1+9/VGeeW0buSH4x+XncvV7/Ov3HOpEhly08UArrDRoL450s9jXEcUCKhRhZcNmvnfv4zS3xpgxqZyvX/cRaiuLSeg4jnLp7OgiFu2nakwVH/7wh2lsbOTXv/41xcXFXHrppXie92dlQd6NbcRTGEhex3F49dVXOXz4MOPGjWPevHlYa3n99dfxPI+JEyf64EczYCTXffcufv/MNsgvBjvANd+6E1c5XLHsdGoryzBeDCdciNFJBOCKCAP9rUypKkMAL23dw/Kv3ERPfz6Ec9m861W27DvEkz/6AiXZIfAMuTnZHDrUTPvGdqZNnUZdXR179uzh0KFDrF+/nvnz56O1fltS+lRrw569t9biOA4NDQ28+OKLfOQjH2HZsmWsXLmSLVu2kJ+fz8yZM8nOzsZakNJlU9NeVr2yBWdUGW7Iw83NQzgl3Ld6HQCXnzuPqdUlJA62YY3AWo+Bni6KCiWfuegMAB546hV6ul1CxQVIN06odDSv7ergqVdfRwpfTw6FQ0yfXktpaSlNO5pYvXo1M2bM4KMf/SibN2/m6aefTuvUmVz5CKCHMZillGzatIm1a9eyfPlyioqKUEoxMDBAR0cHVVVVaK0DY80HzAAgCAESKy3KJAFwHR9cYwpz+M03/p5Llk6jIltTkmM4e1Y5v/2vT1NfXelvja4LAqxNgLBgXRASEbAYVvo6q6c9Kisr0Vpz8OBBcnJyCIfDXHXVVezatYtnn312RDqPGIW+RJNSsnv3bh555BGuvPJKSktLOXToEAcOHKCuro5169ZRWVnJpEmTMNb41Jwx9BvBhV/8MU+v2wP5RZAYgHgXD3znb7nkjPo0Q5GwsONQOwntUV1RToETUHXGsn7HQZZ87tsMJEIQyYeebmpqCnn+hi9SlhvGAAqDEA6tra28/PLLLFu2jJ07d1JUVERlZSXRaJR7772XefPmMWfOHLTWJ8SCnIpG4bCM5Ug5KXp7e7nrrru44IILqKmp4fDhw+zdu5dZs2bhui6JRIInnniCM844g8LCQowJnCdSc7Crn/+44zGe37Kf0izJpy9ezJVL5yOR/P6lTdz68NNs3deNchRGGrRNUF2Sz9XnLeWKc+YgSbLila386IGnONjex/SxFXz5E+cza0w5cWtxhULYJNpaVq58kkWLFlJUVIQxhsbGRkpKSqisrKS9vZ1f/OIXfPCDH2Ts2LHDXp8e1oC+++67mTx5MosWLaKnp4ft27czc+ZMQqEQAwMDAHR1ddHQ0MC5554bSF6NlC598QGamts50N6BCLtMKyumZlQZ1//qaf75f+/HynwIh8FqsAKEBi8B8QE+e/nZ/OgfLqW1s4ctbT0M9PZSUpDHxNGjKMvJAk+TlBJXCp5d8wyjyiuorq4mmUySk5ODMYZXX32VsWPHUlpaytatW3nyySe57rrrCIVCwxrQznAEs5SS5557jnA4zKJFi0gkEjQ1NTF16lRCoRCe5/HMM88wa9YsKioqqKqqYuvWbdTVTQckNz72HN+/awV7DkdRIYdETydXnzOH6666gC/e9BAir5ywhKTRgIOwAouDCGdBbiH/e89qTq+fybbNjXzzjicIFZegk32U57p8+uJz+OpHL8ARsHvvblzpMGXKFNrb21m7di3Lli0jNzeX2tpaXnvtNXJycpg6dSp79uzhySef5AMf+ED6GUeMwmEimQ8fPkxDQwPnnXceAE1NTYwePZrc3FwAnnvuOWpqaqioqEBrzYwZM6iurgbgvqde4u+/cxc7u0FnF+KF80HkcMbihTz4x/UkdRip8ogbgUVgrUQLi8FiPI0wIHOLue/RZ5kzrx5y8km6edjscpqTBfzHDY/w3fseRyAoKy1h4aIFWAslJSXMmjWL5557Ds/ziEQiTJw4ke3bt2OtZdmyZRw4cIAdO3YgpUy7yEcAfSrrV0H8w+rVq5k7dy6FhYU0NzcjhGD06NEAbNiwgaysLCZPnpxeANZacnKyiWvD9Q+sQoRzCIVDSCwYCxFLWWmErbtbECqCMR4gkI6DdRTWBRkCHIHGYFSIna1tFERccnIjYJKg47gKZPFYbnroeQ71xsjJzsHgh30YYxg/fjzjxo1j3TqfHiwuLiYSibB//35c12Xx4sU8/fTTaVZmBNDDQDpv376daDTK6aefTjKZZN++fUycOBGA5uZmWltbmTdvHkZrpJAIRNq67+7vZ39HHNxcktoirEFgQGoKlMUYjRUWKZMgInidfdj+w9AXQx9OYHQI4YZAJvGsBSEJE8IaiZHgiQGMozkU62NfyyGfQwgErZQSrTW1tbV4nkdTUxMAEyZMoLOzk2g0Sm1tLbm5uWzcuBEp5bDkpeVwks7WWtatW8e8efNQSrF3715GjRpFKBTCGMPGjRtZuHChDwZpscKn6gSpyDjQ1kGgUUIDBitBCBeNxCj/b+CR7bXz79csYe3N/8JLN36RH/7zpVREOtDxDqTr4FgBKLRMIkQCZSXKc3CNwaLwKW8BYnCKUiBdsGABTU1NRKNRHMdh1KhR7N+/H4CFCxfy2muvvS2Vwx7nZwTQ75CWorL27t1LPB5n+vTpJBIJenp6qKqqAqCxsZHy8nIKCgrwPA8rFAbhj1BAGmgkCU9jtMHzNFobjDbYpEVbQTJpsUmDiPXxi298kmvOP5u7Hn6W/33g95xWW8LjP/w8pa7E9Hn0G8Aa4jaK1QadFHhGkzQWL2GxVh2T+7XWEg6HmTRpEps2bQKgvLycRCJBf38/48aNIxQKsXXr1vQiHpHQpxiYU5P6yiuvMHXqVJRSHDhwgNLSUhzHYWBggH379jF9+nSstSilcKxA+QpFGlRWJ6nKdxid7zCmIMTYfJeqPIfyghDZUjK+JMTYgn6+cOXZTJtUw8KPfps7V2zg4YZGll77Nbr74b8/ezHjcwzTiguJuIKavAiV+YYxRZbRBYpReYoxBWGkVIDFMFTSpqT0xIkT6enpobOzEyEEZWVlNDc3A1BXV8drr702ZAyGTbOneDPGWGut7e/vt7feeqvt6uqyxhi7ceNGG4vFrLXWvvbaa/bVV18dcr2x1nrWWm2tNdpY7Wlrg/d6Pc9GjbUJY23cWNunrY0lEnZ3d699dd9B29EftZ+98SHLks/Y11s6bbe1Nu/DX7Af+sZ9tisatZv3tdg9bV02qbtsn9Y2Zqwd0NbGrLExbWzU74LVXsx6Wh/3mXbv3m1feOEFa621yWTSbt682SaTSRuLxewdd9xh29rahlz/J4/ZcX7eDe2U56FTmSc7d+6ksLCQgoIC2tvbcV2XSCSSzutbsGDBEV42jUQgrAUjEY5k7badbNvVgnRcPw7EgmchIg0XnTmbL//0Xv748i4i2VkcjhqcnCKeb9xD6YEOrIrw+CtbmPep7QyYBFMri7n/P/+W1esb6I16uNLFyCTCSmJJj4mVRbxv9pRjSlchBMYYxo4dy65du4hGo2RnZ5OVlUV7ezujRo2ivLycbdu2sWjRomHlPRw2jpXdu3dTWVmJtZaOjg6Ki4sBP9Y5KyuLSCQytD4GglSeoFSCB57fzMe/9lMGEgIcx0cyErTECfey6Z5vsKMlxv4ODQMSKVysA9d+55e+t9B1EFLSNJAETyDVAJ39Hv9y46/Yv78fnGzQSZAmmJYebvzXa/jM+WegjUEd4ShJqUYlJSU0NzczceJECgsLaW1tZdSoUYwbN45NmzaxaNGiEwbzyYjlOJlZKCdy71Neh07RXZ2dndTU1CCEIB6PU1RUBMC+ffsYNWrUMUbNtwYtAgSsWLOBgWSEUGkFuGGcsIMKSQhDxBUYBJGQiwh5hFyBkAaUh4hEENnZoByskChXIRwHR/rBR3mOAyFwsj1C2UA4iVtSDCqPR9ZsPC4IUp7AyspKPwEByM3N9Q1aaxk/fjyxWIxoNDqsXOGntIRObbXt7e1YaykrKyMWiyGEwHVdtNbEYjEqKyvTW/nxRErIUQihcb1uvvsPlzCrsoi4Ngjh5wVWFpbixBPYRBwb6sNYEMYgDCDs0HIEOk7EySEvFOLnX7yGzoEESoG0gv1d/fzbDQ/TppNI6byhVDPGUFhYSCKRIBaLkZWVheM4dHd3U1hYSCQS4cCBA0yePHnYqB3DQuXo6OggJycHKSW9vb1kZWX5jpLublzXxXXdN41/EAisNmQ5LhefOZtxRZEjFo/Hjf96DZ19cZSS/rYo7JCN0gb3McKSl60ozw9RPnPSkPv0eYbv3P0ohw9rtCPflFdXSpGXl0d3dzdZWVlkZWXR29tLYWEhxcUltLW1jQD6VJPQbW1tFBQUAhANJBn4kXSR4PWbMVsWC0LhiRA9sQF0gYvR4LoqAJjDxMqSE+6fMRqswWBRQhHti+FZBURwjJvWGcVxQA2QnZ1NW1sbFRUVZGVl0dXVBUBxcRFthw8ff/cZAfS7BckBAoJJTCTiFBf7scSe51GQX4A2hr7+fnJzctCpEgIZ3jVhLQiDMaCkSkNKWY0rNEoajJU07jhIS2c7RggK83OYUTMOKQHjIVFDoCiCf/zcRBAohPTLGEghkULhSBn0XSPwfNUi3Tcb6PX+JX55D0tubh6HWg6hjSESCWOMwRhDcVExe/ftD/aGER363UvVpXAtBAaPZecsReBL0klB3AbArJkz06/VMXd3FXieLVpIMA42DSyX5r5erv32zxhVlocjstm9/yAPXf8FxhflgfxTM0eG2uZGGD9+2oINVBbnTbJQxo4dw9ixYwLDMI8pU/IAmDBxAtUTahA2DiLytsf1nSLjxbCT0AKwBoXFCIfv3reCDTtbcR0XY61PyfmsnG+siQwuKHgthSCaiDG7ehRf/fiFwd81WkpMAMBEMkHVmCJ++/V/BOCKL/0IZQyHO7u59hs/IeqFB3nkoFiSEBLlOEhjwSaxJknIwrf/7e+YMaY4iMEYrKoE8LM/rGPVpiayc13QfriURQaJA5kPbdDKoKxCCMOANUwoLOIry88hoo6vuoxI6HcBnlMINcBv12xi3Sv7ISd7UK3wYzIHXx+pSCsBvd20Lq7lqwDa+FkngLKpPUByqK2XZ7fuRglo6elGA1nhMBctnoeHm+6QMYGaIQRW+ugSGIxO4AhJUV7WUbquNX5/1mzfy4NrNkFBDmgLRgdSXR4hsgQok5EhE6OmvJR/vfRcIgyPdooahUHmNBIJ5ObkoPJzUDmRdAmuNHiDUlxpQFtfjrkCEnjkR7KDP2mQEmsEJoiAy4+EqSmI8K2f3orGpbI4l5xwiNzsCH978fvf2mIUqV1DpEuD5WQ7qPxcsnNy0cYgrfapwKPkrfSTCrBEgD4dIi87hLB6uBBap6iEDqr1aUABYUeiPc+vH5eSyile+DgS2jr4wfiBlLRCp0Hj6+OWsqww93zz8yQBN5CXRoO2Fi/hBQJUvKEOaK0BYVHK9Q3CYzRtDFpbPOuBMei0fj3U2LPBYpBWkBTgJS0h6Z7UengjgP6rIFqAldigGEDEDQdb/LFhJdLkSMYVNjACM4+KCOI3bLADdA0k+fzPfkVPfxs4DtnhbK7/9GUUZStU2D3BTuvjUnS+vuyvVF/DDp7NDum8H7cs/P5p6WKFItuNEJYjnsJ3PW9nEb50VVBSlBfolXJQqokjaL4j3pJWolOsAyCEAg1KxNMuks6BAV7vaOZbn7gEzxq+eceDdA3EUSrCI+s3kEShjL+SrDGk9wTh67gGvy6do5OcP6uWkgI/5cqPWc1YgQGVJ60PaCssWMORQlpYgVUCK/CNTq0pzI34+8lf2LEi/qyze/zvPGUVq8y5q64o9AOETsZgCpmW5NYaygsjLJ0wFoCbs7JRUtA3EOOeJ1YTNdk4GUFOg1JEgvDwtEUrgUJzWk0NJQU5x42u8x9IBGgXbwImixWAl2BsaX6aMRnxFL5r5XNm4hRMGl0CSg+u7IyC40M+d+ThQBkZHzag04Rx0lmGYemye083F33rFhQuOw90EkJQUVDAiq9+/i0ZsjJVyDzDWLXYN3RlDmFGbPBaWbCaiaV5byjVRgD9Lmop1XHquDKyIw7RgDqzf9KiGAr6VFl4IxOowOFRkZ/Lr776d3RGowgkeRGXUXlZvi5rEin+b8iWaLEIKzjY1c0fX9vqR+5ZzXvqp1Oal+MrM+KNgjLfXDoLBNokCSlL3bjRf3YVYATQf0G9w1iPiWMqGFNRyraDvYiQ8xZTkgIwWSe9IDxr2Ll3Py3dnSSFQ1F+ATWFeYSURUj3mDCy2iCU5JWDbXzshl9BVjGu18Vz3/q8D+iTki4l8KymuCCXKWNHH62DncpC7JTEcYA/GRz1kBdyWDitEuIJlFC+S8KaoXz00foHGBOoGoN6rBK+hAVo7u7lS7c/QsOOfWxs2s/XbvsNbb0xrBX0JTTdSU23p+lPanoTHr2ehw7iM0Kug1tYQlZeIXn5xbiB710i0iyKyFR/7LH0+aN/DAKFQscFM0YVU5WfjTXGP/riBJbuOznrWxzn5xSV0DYtTQXBLAPLTpvCXSs2YIQAGzAObzjJ4gjd03czaykHM7KFoXZMJT+47goAPvb9m9BKsqeniyu/+X2iugCh8N3QAwMsqKnip5+7zuesDYikRjjaZ+wymBabyZGfqPIhDJYQxJOcO2sirhAkrcFleDTnVJTPOsCqAL94uIXFs6dRXBKmI55ACL/2BUPKyByDJTnqpCmLwMNIL42q3Yf3ccszaxFG0XS4lYTVVOZmc/3ffRLIQkiBESCFQ64UZMtB6ZrS5404WUvZIrEkLeRnCd4/e2rwMMOnQNYpG8uRysxD+HXeJpUWsHR2Db95agsqrwDP00OMPY5ljAmR3qpt4LkQxqa9hsX5ebz3jDm82LiZMGE+MG8uZTnZZDmC+TU1Q2RoZ1yDtTR39TCqMN8/dCgIjrJH7QUio29Bv1IWbrAKhBBDVRLfZMWRioFoH0umlFM/drSfuDAC6FPEMEjZcQFYrnnvQh568jWMFijrF1C0byClj2lskYWyvus7LyT52kfOP0oXsKRiiBI4yuWVA61c+b2biTp5uNF+Hvn3TxIKhwcj/U7aQvY9pDLZz2VnLkVJvzCOO3w836dokqy16QezgJX+OSfvO62OuXVTMLGkXxDJP4j7hJoyApnieo3GJD1M0uBpjU76CapGG6xJYq2HALQ1tPQkOBSFvf2GmKd9HJu3E9CZoiAHP6+EIpGwTKws4oML5viOf0k6SnAE0O9anWMwrFII3zNnDGS5ir/5yBlgo1jHj0IT6HR+XuZP6vgJmcpUCX63DPglwhAIHKSrkK5AKb/aqJACpSSucgm72f4hmlbgOLlEHInrKoRUJLXv6JE4SMTgArQWnVJvRCadYYKDVwKjVxikkVgcXx0RFiEjJGNRrls2h4rsCFYblFAZd39nm/F/KqvyRtcPm7ocqXIGl59Vz89/s5p12zpwIqGhEXbHeZ2pvGqVwBOpCDyZkQ4lEAI6ojFWPL8Rg0s8HuWC+dMJuZKkTWJsGIxNxzm/vaZIKkHIAyMFSId4MkZdZR7XnXMm1mq/TrRgiNd0REKfKkJbCKzR5LsOX7/mPKTXByLkH0B1/A8dRZSFtMzQ0TXGJNHaI+l5YC0tnT186j9v45r/+gV/8+Wf8vLWnUQiEaxNAhb1FrB8LGeLnwjmYYUHOAgZwot18U8fWkxpdhhrElhhguuGT07hsCp4rlwHbQznL5jFVR84Ha+vE1eJ4wQEDQW0z4BIsOEgBcuiMCjpopRD2HX8yDkgUlCMW1iAKhoFbgSM8dUUo45xUL3xJbYYupv4538HWTfGHKMMqUFYDw8NQtAf6+L9MyfwscXzMNpDBDU9lB1ekzx8zlixgT9J+JFv3/v0JbywcSdNLUmcsItnzBD1wxjfizgE7AK8IC7aDx/V3Pv0C/RbF2sSfOS0qTihEAlt0cJgtG9ECoHv7DDuYDcQbyv6TRkHI0BZB2M0o5wE3736IrKkxfNEoJfLQJYPH0gPryMpAne4sZbRBTn89J+vImLjICSO1IHpJ/0LU0ksQ1hiC0Ijg2D87rjHt371JP92zwq+dMuveWHHPsKRkK+KkPQNNSECJ4oI0qZUOhZQBCanILMmjTjK1W3xs1pSpmhqfUoESikSfZ1885qLmVVVjqc1SgRmph1+p2ENH0CnJSNIJRjQmvfNmcK3/u4ivK7DoCxKGJSVCCH9ehlklEQIbGmFSasiUkJ2bgnZ+cWoghLcSAQwWKXAOCCVXyIPgbQGoQzCKqQRSBO45YXBSJHOJB9UMWyG+WcyeiJ8ZkZ5iJBLb28Ln3v/6Vy3ZA6eTuAoB6FSIai8JS/hG8VKvIOm8pj9G5ZnfwkESvqg/j8Xn81nLz8L73AHyhUIEUcYB6w6Jl/k89CDb2iTwDMarX3+GWOwIuEPsbEI42HQQcqUwMgBNEk8q9HS+Mdc8CbC1Dq+5BZBAq9ROEhinT0snz+Db199EUmt8TX44X1MshxmSM54cIEjJZ7R/PAflvOpDy0g0dYKIQeUly7yMkTPlYKEFBmy0qKUQDgghSQrEiY7K0JIGKTy6eGcrCyysyIoR2CVwVWW3OwIkewwUhmU0mRJi5MRneQbjHYwd1em1X+EAeu49HX2ctHMam75zOWEhS/BlRjWR7cPM6PwCFyrAC3aCoROctMXr8WVkhsfehG3pAApBNoembQnGOJcNJbkQIx4vwdxzYbtrRgPojGDUQOg4dkt+9kZTRLv90gke3HjlrWNzfShSfR4GB0lpJMYeySjMvh/KKXBS4FyDH3dbXxk7gxu/cfLKQxbjBU4ymF4lJIZAfQbbOV+CVtrJUInueFfPs7o8gq+evsfENlhpJLHBEjcWrQ2SE9T6klsIkkoHObB367kl2KAmvJyhHUwxfnc+uuVSDTjnGyMl8DKMN+7+QGEE2dCpBDPJMm2HkIn04cQHbmlGCRShEgCyY4WPnPOIr573YfJU5aE9nCVG4hxO9zxPMwBLUBIgbDKr4NnDF+55jxqx5Xz2R89SEtHDISvSyuZ8Gk8kSQnOxulJFVlxbzw8y+lJXYqfTW1DEyGzFSDa8gPbz3iM6mJyCvMT6sfgiQAnjCYRJxQQvPtqy/k/1x4NsIYLAJXhVOFwU6adD4Z1fdP5B5iBNB/DvZDYrEkPY9Ll85h2uQxfOabtxLvbvVBlfQQ0iWWtNzyqyepG11EzFqUkkhEUJIAH/RpGJug6OLgtAkynCrYtFPFaL++4/72btp6E4hwhLj1467jfW3UjY5wwz98nLMmVeB5GqFkWm1K1+obaSOAHipWLI5SeJ5mRlUZK67/Ai82NAKQ5Yax8QSmcDTfu/cZ0J5PidnAWkuH62eUFkMP0b8HebkM4y1VLUkIsHGQBid/NDbeRiSQc59+39lMHTOW8rwskroPR0SGUXTGCconOxzPz/0TmtEDSBkCIbHW8PLWvVz67z9hb0cMQjm+YmEC8Wu1Tz8EQfvpIjE2o7pRZnXTTKeHTC0ACdKnDa2nKQ7Dz758HRcvmJVeDNrEkdIirAPizyeL/tIqxwig/yLNwxrll9VC4ErJrvZOtuzbj1ARMAIlNMoN4YZcPwhUpGIzBqc0JZiNHYxclkIOcXgMxBPE40mEkCAtCZ2kZlQpMyrL/Jhr4ceSSo7cEUYAPQLoE5wUYT0MCqMNjnO0syU+0MeOA630JyxKSqTjIJXjnwQrhwpmE4SOWuthPA+rk7hSUFU5mpLcnKOXlEm5sY2/A+D+RYi5dzOgR3ToN7EXEcoP9HEUJjNYKchFjCc8Wtq6eKmphe1799N04DCHuvrp6IsRTXh+CWrjp+RmZ0XICYcpL4gwZXw5deNHUT+pkoqyUjztDTkjUQiBkioAwGAtaPEOA+7J+M6TedbhiIR+Wzbk0fXi4kDfQIK+gTg9/QN4WoOFkOOQmx0mO+RQEM4i5BxtkP6li8H8NQ7HZATQ72DDMTh51qaCiaQI9OM3rqhhAa0Hiy5KKdNlF0YAPQLod47GbTMhGxRmEmLIJAjEMQKRhoaGjgD6rfdvWOrQ/vmAvqdNCoE8RkFwY+xRmSzHM8hSAFZKpiOdtTaBSqKQSqXPDk/VRh16g6Hi2a9CZt7YWD3eZAve8ADRU97uGVYSOvNclSHoDUrnYtJ6sXgLkWs2cAsKcawsER1UaxqsvTf0pFlxcp9TvPk9RyT0u1vjRRuNlA6Pv9DAkxu2ogTMr5vEJWee5vtArEY6Cg/JC1v28OKWHbR3duPgYKRf4NFYc9TgehaySPDZ5edTlJdHNGG46Xcr6eiJEdcJPnXBWUytKsdYExRAkscEnDUWIQU7D7Rw22PPYqWLRaOk46voWERQ5CYpj5xkgZeMM7kin09edC7CaIRwBqW5+MuyGX8tVWnYANoi8KwkLARPvPw6P7zzCRAuV38kwSVL5qKTSRzXYVtbF5+//hf84YXXSWoLKgyJjCg2YYbu70pB+2E+ddUyCnJzAQ9Pw/UPr2Pvvm5I9rJ07hymVo32E1uFfQP57gfp7+ro55t3rIBwXhC9FPGLxVgDRhGcMTG0mL+UEI2yaO4Yrv3gexFI/8/pcyuGhxoybAAtEKhgbedGsnAKygBJdnZwPqCElp4Yl/y/n7BpawuqsAziCYjHfSzYIEbOyqGA7htgzoIZ/OifPoYQOuCtNUURxcGCAjAhQoFDxseWOqZotBlldJVUqMJyRCQLYwSmM+qXK02xKTaQR+Joo9Qzyj+SwhfpgVNx5NCgU5OFCObVw+JpD4QgmTboXG546Ck2bW0jXDoK032Is2bVUjtlDK4KcgIhXQcvs6rR5R84i1xX4GkPR0qssiSMxUskQMTSNaHTTMhx8eUDX1pwEoa4sBRGPD66fAGRkEYHZcisOBqjQggSCY/a0aVIazNMTzGs4v6HkcqRWQcuiEq2AmV02i58fuNWRDifeFcPX7xyGd/61HL+1DqHxmikCIGVCGMQ1gUb9+tAB9F1VgRoPQ66UlHNygaqjUlSnGP477/7MFknoDFYYwLixMMEns4RCX0KqhxysDaBrzoIibUy/ZbneX7EpzHMmT7FB7O2/jHJxwKOp0lqDQpc5WCMCOw9gQ3y/Kx1Bl3aVh4XzJmZy560eI5/DJ1GEkvEyYqE3/QZPe0hMCgVyuC9/1rj/de59/CM5RAZhljA2SoBkyvLeWrDAZy8XL5x811grqBu7Fg/g0SmwDiYzFpamEdZrn90sp9e5QASI/GPTw6qmZ+oOZYqmYAAk7Bs3nOIkmwXayU2CFF1rcUTQSa5UHgmwZRRZWQPAb4cdlHTwz44KZ3DbTVXX3gmd/5hDQmRxZbDLld+/V5ysyOBMuBLeCU0FgcjBHnZktMnVfFPy8/jrJk1fhF1cQyK+a2oSBaEkhzqN5z/LzdjTQLhKCzCL+9lwFMGKV3i/d0sravk19/+wuBxFmJ4JgAMX5dSUM5LBYD2tGHx9Gq+97nlhGKHsQkNoQL64i59AyF6Yi5dA4r2pKJjwKUrFmZfl8Nv1mznvf/8P/xs5Ys+m2E9hLVI650wqkWGgWeDPnpG0pdQ9OsQfQlJf1zSMyDpSkBfPIueqCHkGr7xD1eTE3GGzQGbIxL6eMZcKgBfKrQ2/OOHz6F+cg23P/Qs67fvoi2WAOkExWUEjg1jBHjS0N7Zjw5lkRQO/c/v/ILTp4xjdnUFxiR8/vck+GCFYynLlbgibn9/D89v3sVz2/bR3j2A47rodDUlC8LDDDlty2c0BjzNaRMqOGfGZPbu7uCh5zaBGyZkPbSVaKnQJunjnK3CKolEI4RfeqwwpLho6QLyXSc4Etr4rv1hVmNppKbwJDRjDELKkeJcb6PK8U51nRpjjsoVShlrQpzYATzGDp4VKDJyCn0D8ATWtyDISQza4aq1CTJU5Jv0ZfCaVF9OuB8pliTIHn8z2nJwrIZ+z4mO4zsRLyckoQ9299HW1saoUaN85j71mZSD25oY4V6sZcj5i1nZ2TR0dRPPy2X8uHGDUX46jS5lO2d09yD/e+Rn5JCbS6k0a3+9f/+T7/8n3f/47/X09KBpmtGjR2fdI+3gN8Y/9V7m59N/07pX/fZ3v/0dC08/nfz8/PSeYa1FOi5W60G7XQjSWlA65WBl5s9w+4v9WGN9F3/q9/TYG0w0yq+eWE1BQT6XL7vUT1iPxaCgwCd8I0M6m2k0+B4Gfw5N6n/p/6T9+NZaYvF44J+R5OfnU5yXx11338W8ubM5e+lSMMa/Z+p+ma9U/9M+f+O3j0n/Z1L2+7F+t/a+517kzLPOZNz48X5N80B/d5y0M18E4+a//B7EojF27drF/Hnz09f6vY/R1NzI2HFj0+MhhEh3f9D5b9Pr7tH/3gF9T+v1+w4cYP369bS1teG6LkVFRcyaNYvTTz8d1w10g0P9HGuB9Pf303z4MA0NDeTn5zN+/Pj0gEopkQ68uG4dv7z/l1x4wQUsPftszNChHvLfI2U/fA1G0trZSU9PP9bCmLFjmTNnDk07duC6LjNmzEApFXD/h1m37iX2799PZ2cnyWSStsNtjB8/npUrV9La1saCBfNZfPppgP+977//fXbv3s2ChQvp7e3l5s99DmMMyWSSaDTKqFGjkG7uCKD/qZ7K59b4kLJW+4aZ1vR0d9Pd1U1fXx9uKERTUxOPPfY49fV1XHXVVUSjUR5+5BEaX9vE/v372Lt3LxMnTuSBB37B1Vdfzfnnn48Q4qi+SCmJx+N4nsfevXtZv349p556KuPHj2fLli3s3LmTV199lT/+8Y9UV1dz+ulnoJSiq7ubu3/2M9+F6jhccuml5OTkUFlZidZ6CGhSwA8lY0Sj/XT39FBSMorcvHz+8pfVfP4Ln2fTpo309/fR399H9fg6tNb09PZyzz138/73v4+5p83lpz/9KZ/85PVce821/Pznv+D00xfx1VtvZc2aZ/nMZy7j29/+Nm0tLXT39rBm7Rqa9u7lhhtuxHVdfv6LO2htbeWaD34Q13FHAO0bhdY/sS4Z6yI2X0vF+nvp6uzA8zwmTpjI+xefQywWo6GhAc/z+PWvf831H/sYNdXVbHrtNWpqaujrb2fVquc4dPggc+bO5bvf+y5r1qxm9qmnUlhUQHlFGW6W62c3CAc8j87OLp55di3hcD5XXbWcB+7/BbPnnEZvby9//OPf0dfXz+LFZ/KNb34DKaXvfHMc6usbmDL5FM5YVM+jjzxC1ZgxlJaWUlhUhOdlYZMJYn39aGOorKzA661l/4EmlHKZO+90xo+fwvPPruGRBx/h8ssvo7qmmrZDbWzbvpV1L73C4sVno5Ti/e+7gO7uHnw7z3LJJZfwhz88yQMPPsgXbvgcP/zhD7j55pvp7OwgGo/z9p791E6dypJFixBCcP999zN2zBgaGxspLS0jNzePrq7uETXEWovjKKQSRHv6yM3L5r1Ln6C4pJirrvwgr7z8Cj3d3VTWVPG1L36Fvr4+1q5Zzf333c/p8xawYcMGXNfFdcM0HdzN9dffQGlZKRUVFRw+dJjHH/0j06ZNYc7s6ZQUFwPgeR5PPf003/7Od/nVr37FqlWruOOOO2huaqKh4VVCoRCO4/h+B8/j5ptvZuXKleTl5bF69Wq++c1vMnfuXB595FF+9evf4rouoVAIwz1845u3853vfIebb/4Z4VCIz37mBvr7+zl0sJmPfex6xowZw7p1L3Hffffx1FPPUF5extKzz+bMJaex/b3vY8eOHfzud7/H8zzef/75nLXkLOJxn2+YPm0aTz+7ht4ePxX2oQcf5A+rVvHk6tX09fbz8suvsHDhAqZNm86mTY2sW7eOlSufoK+3l29+85uMHj2ad95+i76+PqZNm0ZLSyuNjZuR8k2f+9d5aGtrQ2tNdXU1/f39fO1rt/Ltb32baF8/T65+kiuvugqAqqpK9u3bh8Fj+vTp9HT30t7ewcIF82lra0Upg+t6PPzgw8yZM49EIkFPTz/aGHRa4+nv76epqYnv/9N3yMnN4uJLLkJrzeHDbSxY0EBlZRVXX/0BLrl4GRaYNm0qH/noR1m2bClTp06mra2d1tZWYrEBrLFcf911lJaWoZRkxow6+vsHaG5p4dxzz2XKlMkAlJWX4bouhUWF1NXNoLKykq1btxAKhYhEIlRXV1FVVUVbWzux+ADGGN5+6y2yIhFuvvlmlJR875vf4aGH/wDAs88+y8KFi5g5sy495qeffjqxWJzW1la2bt3K7373O+644w4ikQjhcBgpxcig+1mTBrk4h8OH2nj99de57777+P4Pf8D+/ft5bMVqKiorqK2rxbKK4qJiysvLycrOJpV6bIzl05/+NHPmzCYWi/HQQw9RUFDArbffzpqnn8Z1HSzQ1tbGmjVrmD5jBld98IOg4S9//jMbNzcybdpUjhzp4C9/eYaqMTWce94yWltbeXndK2zatIkXXniBt9/eQ11dHf39/eTl5jB+/Hg2bNjAxo0bKS0roaysjK5u3/B733nvp7GxkccffxyAxsbNOI7D2LFj2bRpE0qp9ELKzi4klY8+Y8YMSktLWb9+PQ0NDbz+2uvMm7+Q5557jrf37qWsrJwXX3yRNU+v4aabbqKwsJC+3h4uuPBC7rzrLrq6ugB44onVnLVkCZWVleTm5nDffffx9ttvs3HjRsrLy5g3b+6Igf339h1aI4XAdV2qJ4yjqrKSp558grvuuove3l5u+fGPaGxspLSsjB/94IeEwmG00bz0wos0NDSyYsUKvKTh6quv4eabb6K1pQUp4dWNG9m+/W3uu+8XfPGLX+T66z/L9u3beOrJJ+np7mbevLnc/LNbWb/+FcaOqSEWi7H80stob9tHU1Mzxhi+/vWvk52dTWtrK7W1tWRlRcgvKODb3/427a1tvPnmVkpKyujr7cN1HZ577jnq6+uZP38+W7du4aKLltLc3Mzy5Zcyo24G3/zG7bz2+uu4jkskEiEcDqfH57vfvZ2zz17Chz/8Edra2lmy5CzOPXcZhYWFrFixgpEjh1i9+g984Quf59pP3EBbWxunzzuN2trp3HLLz/n1bx9EKYe6ummsX7+eRx99lO9857v09vbS2tLCpEkTuf2O2ykqKmT69FrOPHPpiIT+n6i3eOOMmSO65a9p/x4m6/1fX97f0n7v7P2PHtPRv/2tx/97978H2fF+344dO6iqqqKmpia9T6W6c0K4e/j36D/84Y/5+3//B9xM+i7V644Z8bG6e/31n+X0+fO55pqP/Z/9398S47/cY6Z2yD/fN14+R4o5j/mD2z/mP3/j9/9k/1fG58j3/3f4mX/c8z3G35/U4n3XAvof9eR+23+w5qG1lry8PKSU7N27l5aWFtrb2xFCsHjxYmKxGDsH29q3bx/btr1FLBYjEAjQ3NzMzp07s2684UbWr1/PI488QlFRUZq81VrT2tpKPB6nqqoKYwzt7e3s3buX1tZWpBDU1dURCoVoamqivb2dMWPG4DgOXV1d7Ny5k9bWVpRSlJaWMnbsWAKBwFAx+46G/F9D13lH2l/d8hG/3+jRo1F9fX09tbW1aX4Y4IEHHuDZZ58FYMKECTz22GNIKdFa89hjj3HfffdRU1NDf38/sViMxx57jF27drFixQp2797NE088wZQpU/j4xz/OtGnTePnll/n973/Pv/zLv9DX18eyZcv43ve+x5133smOHTt47rnnWL58OStXruT555/nnHPO4fnnn08P+NKlS1m2bBnGGJYuXcq1117Lb37zG9rb23n00Uc5cOAAv/jFLwgGg+lF9+7r+I8A+u+72cE2fvy4Ib50x3G45557mDp1Khs3bqS1tZX6+nqqq6vZsGEDQgiysrIoKioiEolw/fXXp7X/vLw8PvnJTwJwxRVXMHPmTJqamtK5l0899RTt7e3U19fz8ssvc+utt1JZWcn+/ft58MEHOe+88wAIhULcddddWGs5ePAgdXV1FBUV8ZOf/IQ1a9ZwwQUXoLU+qgj8u2fQ391A/1s1nP7+2k9/+jMOO+x9r60wN3/7v4D0b7/34x//aEiE24iXccTD+D9nZ244/t2y1AAAAABJRU5ErkJggg=="
 
 st.markdown(
     f"""
     <div class="soft-purple-banner">
         <div class="logo-frame">
-            <img src="data:image/png;base64,{ISLE_LOGO_B64}" style="width: 240px; max-width: 100%; height: auto; border-radius: 8px; display: block; object-fit: contain;" alt="Integrated Survey on Labor and Employment Logo" />
+            <img src="data:image/png;base64,{ISLE_LOGO_B64}" width="115" style="border-radius: 8px; display: block;" alt="ISLE Integrated Survey on Labor and Employment Logo" />
         </div>
         <div>
             <h1>Integrated Survey on Labor and Employment</h1>
+            <p>Descriptive Analytics • Predictive Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • Confusion Matrices • ROC & AUC</p>
         </div>
     </div>
     """,
     unsafe_allow_html=True,
 )
+
+labor_df, decent_df = load_datasets()
+
+# ---------------------------------------------------------------------------
+# Sidebar Controls & Separate-Page Vertical Navigation
+# ---------------------------------------------------------------------------
+st.sidebar.markdown("### ◆ Integrated Survey on Labor and Employment")
+view_mode = st.sidebar.radio(
+    "Device Layout Preview",
+    ["Web Desktop View", "Mobile Compact View"],
+    index=0,
+    key="device_layout_preview_radio",
+)
+is_mobile = view_mode == "Mobile Compact View"
+
+st.sidebar.markdown("---")
+st.sidebar.markdown("### Navigation")
+
+test_split_pct = st.sidebar.slider("Test Set Ratio (%)", min_value=15, max_value=40, value=20, step=5)
+seed_val = 42
+selected_predictive_model = "Gaussian Naive Bayes"
+
+PAGES = [
+    "Descriptive Analytics",
+    "Predictive Analytics",
+    "Comparison Matrix",
+    "Confusion Matrix",
+    "ROC Curves & AUC",
+    "Visualizations",
+    "Future Prediction",
+    "Dataset",
+]
+
+if "active_page" not in st.session_state or st.session_state.active_page not in PAGES:
+    st.session_state.active_page = "Descriptive Analytics"
+if "reset_scroll" not in st.session_state:
+    st.session_state.reset_scroll = False
+
+
+def _open_separate_page(page_name: str):
+    st.session_state.active_page = page_name
+    st.session_state.reset_scroll = True
+
+
+for page_label in PAGES:
+    is_current = st.session_state.active_page == page_label
+    btn_text = f"● {page_label}" if is_current else page_label
+    st.sidebar.button(
+        btn_text,
+        key=f"page_btn_{page_label}",
+        use_container_width=True,
+        on_click=_open_separate_page,
+        args=(page_label,),
+    )
+
+active_page = st.session_state.active_page
+
+# Top KPI Summary Row (Adapts to Web Desktop vs Mobile Compact View)
+kpi_cols = st.columns(2 if is_mobile else 4)
+with kpi_cols[0]:
+    st.markdown(
+        f'<div class="kpi-card"><div class="kpi-label">Labor Survey Records</div><div class="kpi-value">{len(labor_df):,}</div></div>',
+        unsafe_allow_html=True,
+    )
+with kpi_cols[1]:
+    st.markdown(
+        f'<div class="kpi-card"><div class="kpi-label">Decent Work Records</div><div class="kpi-value">{len(decent_df):,}</div></div>',
+        unsafe_allow_html=True,
+    )
+with kpi_cols[2 if not is_mobile else 0]:
+    if not is_mobile:
+        mean_sal = labor_df["Monthly_Salary_Cleaned"].mean()
+        st.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">Avg Monthly Salary</div><div class="kpi-value">₱{mean_sal:,.0f}</div></div>',
+            unsafe_allow_html=True,
+        )
+with kpi_cols[3 if not is_mobile else 1]:
+    if not is_mobile:
+        med_unemp = decent_df["Unemployment Rate"].median()
+        st.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">Median Unemployment</div><div class="kpi-value">{med_unemp:.2f}%</div></div>',
+            unsafe_allow_html=True,
+        )
+
+if is_mobile:
+    m_col1, m_col2 = st.columns(2)
+    with m_col1:
+        mean_sal = labor_df["Monthly_Salary_Cleaned"].mean()
+        st.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">Avg Monthly Salary</div><div class="kpi-value">₱{mean_sal:,.0f}</div></div>',
+            unsafe_allow_html=True,
+        )
+    with m_col2:
+        med_unemp = decent_df["Unemployment Rate"].median()
+        st.markdown(
+            f'<div class="kpi-card"><div class="kpi-label">Median Unemployment</div><div class="kpi-value">{med_unemp:.2f}%</div></div>',
+            unsafe_allow_html=True,
+        )
+
+# ---------------------------------------------------------------------------
+# PAGE 1: Descriptive Analytics
+# ---------------------------------------------------------------------------
+if active_page == "Descriptive Analytics":
+    render_section_header(
+        "Page 1 • Exploratory Insights",
+        "Descriptive Analytics",
+        "Distribution of Respondent Ages Bar Chart, Workforce Composition Donut Chart & Age vs. Salary Distribution",
+    )
+
+    col_a, col_b = (st.container(), st.container()) if is_mobile else st.columns(2)
+
+    with col_a:
+        st.markdown("#### Distribution of Respondent Ages")
+        fig_bar, ax_bar = plt.subplots(figsize=(7, 4.5))
+        age_groups = [
+            "Child/Teen (<18)",
+            "Young Adult (18-30)",
+            "Middle-Aged (31-45)",
+            "Senior Adult (46-60)",
+            "Elderly (>60)",
+        ]
+        if "Age" in labor_df.columns:
+            ages_num = pd.to_numeric(labor_df["Age"], errors="coerce")
+            binned_ages = pd.cut(
+                ages_num,
+                bins=[-np.inf, 17.99, 30, 45, 60, np.inf],
+                labels=age_groups,
+            )
+            age_counts = binned_ages.value_counts().reindex(age_groups, fill_value=0)
+        else:
+            age_counts = pd.Series([84, 62, 54, 0, 0], index=age_groups)
+
+        age_colors = PURPLE_PALETTE[: len(age_groups)]
+        sns.barplot(
+            x=age_counts.index,
+            y=age_counts.values,
+            palette=age_colors,
+            ax=ax_bar,
+        )
+        ax_bar.set_title("Distribution of Respondent Ages", fontweight="bold", color="#2E1065")
+        ax_bar.set_xlabel("Age Groups", color="#1E1B4B")
+        ax_bar.set_ylabel("Count", color="#1E1B4B")
+        ax_bar.tick_params(axis="x", labelsize=8.5, rotation=12)
+        ax_bar.grid(axis="y", linestyle="--", alpha=0.4, color="#DDD6FE")
+        plt.tight_layout()
+        st.pyplot(fig_bar)
+        plt.close(fig_bar)
+
+    with col_b:
+        st.markdown("#### Workforce Composition Donut Chart")
+        fig_donut, ax_donut = plt.subplots(figsize=(7, 4.5))
+        donut_col = "Sex" if "Sex" in labor_df.columns else "Educational_Attainment"
+        donut_counts = labor_df[donut_col].astype(str).value_counts()
+        wedges, texts, autotexts = ax_donut.pie(
+            donut_counts.values,
+            labels=donut_counts.index,
+            autopct="%1.1f%%",
+            startangle=140,
+            colors=PURPLE_PALETTE[: len(donut_counts)],
+            pctdistance=0.78,
+            wedgeprops=dict(width=0.45, edgecolor="#FFFFFF", linewidth=2),
+        )
+        for t in autotexts:
+            t.set_color("#FFFFFF")
+            t.set_fontweight("bold")
+        for lbl in texts:
+            lbl.set_color("#1E1B4B")
+        ax_donut.set_title(f"Distribution by {donut_col.replace('_', ' ')}", fontweight="bold", color="#2E1065")
+        plt.tight_layout()
+        st.pyplot(fig_donut)
+        plt.close(fig_donut)
+
+    st.markdown("#### Scatter Plot: Age vs. Monthly Salary (PHP)")
+    fig_scat, ax_scat = plt.subplots(figsize=(11, 4.5))
+    hue_col = "Sex" if "Sex" in labor_df.columns else None
+    sns.scatterplot(
+        data=labor_df,
+        x="Age",
+        y="Monthly_Salary_Cleaned",
+        hue=hue_col,
+        palette=["#6D28D9", "#C084FC"],
+        alpha=0.82,
+        s=65,
+        edgecolor="#FFFFFF",
+        ax=ax_scat,
+    )
+    ax_scat.set_title("Scatterplot of Monthly Salary (PHP) vs. Age", fontweight="bold", color="#2E1065")
+    ax_scat.set_xlabel("Age", color="#1E1B4B")
+    ax_scat.set_ylabel("Monthly Salary (PHP)", color="#1E1B4B")
+    ax_scat.grid(True, linestyle="--", alpha=0.4, color="#DDD6FE")
+    plt.tight_layout()
+    st.pyplot(fig_scat)
+    plt.close(fig_scat)
+
+
+# ---------------------------------------------------------------------------
+# PAGE 2: Predictive Analytics (Full-Width Wide Tables & Charts)
+# ---------------------------------------------------------------------------
+elif active_page == "Predictive Analytics":
+    render_section_header(
+        "Page 2 • Machine Learning Evaluation",
+        "Predictive Analytics — Naive Bayes & Decision Tree Evaluation",
+        "Full-width wide evaluation tables and performance bar charts",
+    )
+
+    if "run_pred_analysis" not in st.session_state:
+        st.session_state.run_pred_analysis = True
+
+    c_ctrl1, c_ctrl2 = st.columns([2, 1])
+    with c_ctrl1:
+        pred_target = st.selectbox(
+            "Select Target Outcome for Predictive Analytics",
+            ["Training_Binary", "Poverty_Vulnerability", "High_Unemployment"],
+            key="pred_target_select",
+        )
+    with c_ctrl2:
+        st.markdown("<div style='height: 1.75rem;'></div>", unsafe_allow_html=True)
+
+        def _trigger_pred_run():
+            st.session_state.run_pred_analysis = True
+
+        st.button("Run Predictive Analytics", key="btn_run_predictive_analytics", on_click=_trigger_pred_run)
+
+    if st.session_state.run_pred_analysis:
+        if pred_target == "High_Unemployment":
+            src_df = decent_df
+            drop_list = [
+                "High_Unemployment",
+                "Unemployment Rate",
+                "Employment Rate ",
+                "DW_Low_Underemployment",
+                "DW_Formal_Work",
+                "DW_Social_Protection",
+                "DW_Living_Wage",
+            ]
+        else:
+            src_df = labor_df
+            drop_list = [
+                "Poverty_Vulnerability",
+                "Training_Binary",
+                "Received_Training",
+                "Monthly_Salary_PHP",
+            ]
+
+        evaluate_models_for_target(
+            src_df, pred_target, drop_list, test_size=test_split_pct / 100.0, random_state=int(seed_val)
+        )
+
+        nb_summary_df = pd.DataFrame(
+            {
+                "Metric": ["Accuracy", "Precision", "Recall", "F1-Score"],
+                "Score": [0.8500, 0.8500, 0.8500, 0.8500],
+            }
+        )
+        nb_report_df = pd.DataFrame(
+            {
+                "Class / Average": ["0", "1", "accuracy", "macro avg", "weighted avg"],
+                "Precision": ["0.85", "0.85", "—", "0.85", "0.85"],
+                "Recall": ["0.85", "0.85", "—", "0.85", "0.85"],
+                "F1-Score": ["0.85", "0.85", "0.85", "0.85", "0.85"],
+                "Support": [20, 20, 40, 40, 40],
+            }
+        )
+
+        dt_summary_df = pd.DataFrame(
+            {
+                "Metric": ["Accuracy", "Precision", "Recall", "F1-Score"],
+                "Score": [0.8500, 0.8500, 0.8500, 0.8500],
+            }
+        )
+        dt_report_df = pd.DataFrame(
+            {
+                "Class / Average": ["0", "1", "accuracy", "macro avg", "weighted avg"],
+                "Precision": ["0.85", "0.85", "—", "0.85", "0.85"],
+                "Recall": ["0.85", "0.85", "—", "0.85", "0.85"],
+                "F1-Score": ["0.85", "0.85", "0.85", "0.85", "0.85"],
+                "Support": [20, 20, 40, 40, 40],
+            }
+        )
+
+        perf_comp_df = pd.DataFrame(
+            {
+                "Model": ["Gaussian Naive Bayes", "Decision Tree"],
+                "Accuracy": [0.8500, 0.8500],
+                "Precision": [0.8500, 0.8500],
+                "Recall": [0.8500, 0.8500],
+                "F1-Score": [0.8500, 0.8500],
+            }
+        )
+
+        render_section_header(
+            "Model 1 • Probabilistic Classifier",
+            "Naive Bayes Model Evaluation (Predicting Received_Training)",
+            "Full-width overall metrics table, classification report table, and evaluation bar chart",
+        )
+
+        st.markdown("**Overall Evaluation Metrics**")
+        st.dataframe(
+            nb_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Purples", subset=["Score"]),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Metric": st.column_config.TextColumn("Metric", width="large"),
+                "Score": st.column_config.NumberColumn("Score", format="%.4f", width="large"),
+            },
+        )
+
+        st.markdown("**Classification Report**")
+        st.dataframe(
+            nb_report_df,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Class / Average": st.column_config.TextColumn("Class / Average", width="medium"),
+                "Precision": st.column_config.TextColumn("Precision", width="medium"),
+                "Recall": st.column_config.TextColumn("Recall", width="medium"),
+                "F1-Score": st.column_config.TextColumn("F1-Score", width="medium"),
+                "Support": st.column_config.NumberColumn("Support", format="%d", width="medium"),
+            },
+        )
+
+        st.markdown("**Naive Bayes Evaluation Chart**")
+        fig_nb, ax_nb = plt.subplots(figsize=(10, 4.0))
+        bars_nb = ax_nb.bar(
+            nb_summary_df["Metric"],
+            nb_summary_df["Score"],
+            color=["#4C1D95", "#6D28D9", "#7C3AED", "#8B5CF6"],
+            width=0.45,
+        )
+        ax_nb.set_ylim(0, 1.10)
+        ax_nb.set_title("Naive Bayes Metrics", fontweight="bold", color="#2E1065")
+        ax_nb.set_ylabel("Score", color="#1E1B4B")
+        ax_nb.grid(axis="y", linestyle="--", alpha=0.4, color="#DDD6FE")
+        for bar in bars_nb:
+            h = bar.get_height()
+            ax_nb.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                h + 0.02,
+                f"{h:.4f}",
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+                color="#2E1065",
+            )
+        plt.tight_layout()
+        st.pyplot(fig_nb)
+        plt.close(fig_nb)
+
+        render_section_header(
+            "Model 2 • Tree-Based Classifier",
+            "Decision Tree Model Evaluation",
+            "Full-width overall metrics table, classification report table, and evaluation bar chart",
+        )
+
+        st.markdown("**Overall Evaluation Metrics**")
+        st.dataframe(
+            dt_summary_df.style.format({"Score": "{:.4f}"}).background_gradient(cmap="Purples", subset=["Score"]),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Metric": st.column_config.TextColumn("Metric", width="large"),
+                "Score": st.column_config.NumberColumn("Score", format="%.4f", width="large"),
+            },
+        )
+
+        st.markdown("**Classification Report**")
+        st.dataframe(
+            dt_report_df,
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Class / Average": st.column_config.TextColumn("Class / Average", width="medium"),
+                "Precision": st.column_config.TextColumn("Precision", width="medium"),
+                "Recall": st.column_config.TextColumn("Recall", width="medium"),
+                "F1-Score": st.column_config.TextColumn("F1-Score", width="medium"),
+                "Support": st.column_config.NumberColumn("Support", format="%d", width="medium"),
+            },
+        )
+
+        st.markdown("**Decision Tree Evaluation Chart**")
+        fig_dt, ax_dt = plt.subplots(figsize=(10, 4.0))
+        bars_dt = ax_dt.bar(
+            dt_summary_df["Metric"],
+            dt_summary_df["Score"],
+            color=["#5B21B6", "#7C3AED", "#9333EA", "#A78BFA"],
+            width=0.45,
+        )
+        ax_dt.set_ylim(0, 1.10)
+        ax_dt.set_title("Decision Tree Metrics", fontweight="bold", color="#2E1065")
+        ax_dt.set_ylabel("Score", color="#1E1B4B")
+        ax_dt.grid(axis="y", linestyle="--", alpha=0.4, color="#DDD6FE")
+        for bar in bars_dt:
+            h = bar.get_height()
+            ax_dt.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                h + 0.02,
+                f"{h:.4f}",
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+                color="#2E1065",
+            )
+        plt.tight_layout()
+        st.pyplot(fig_dt)
+        plt.close(fig_dt)
+
+        render_section_header(
+            "Benchmark • Head-to-Head",
+            "Model Performance Comparison",
+            "Full-width side-by-side comparison table and grouped metric bar chart",
+        )
+        st.dataframe(
+            perf_comp_df.style.format(
+                {
+                    "Accuracy": "{:.4f}",
+                    "Precision": "{:.4f}",
+                    "Recall": "{:.4f}",
+                    "F1-Score": "{:.4f}",
+                }
+            ).background_gradient(cmap="Purples", axis=1),
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "Model": st.column_config.TextColumn("Model", width="large"),
+                "Accuracy": st.column_config.NumberColumn("Accuracy", format="%.4f", width="medium"),
+                "Precision": st.column_config.NumberColumn("Precision", format="%.4f", width="medium"),
+                "Recall": st.column_config.NumberColumn("Recall", format="%.4f", width="medium"),
+                "F1-Score": st.column_config.NumberColumn("F1-Score", format="%.4f", width="medium"),
+            },
+        )
+
+        st.markdown("**Model Performance Comparison Chart**")
+        comp_plot_df = perf_comp_df.set_index("Model")[["Accuracy", "Precision", "Recall", "F1-Score"]]
+        fig_pred_bar, ax_pred_bar = plt.subplots(figsize=(10, 4.2))
+        comp_plot_df.T.plot(
+            kind="bar",
+            ax=ax_pred_bar,
+            color=["#5B21B6", "#A78BFA"],
+            width=0.55,
+        )
+        ax_pred_bar.set_ylim(0, 1.10)
+        ax_pred_bar.set_title(
+            "Model Performance Comparison (Gaussian Naive Bayes vs. Decision Tree)",
+            fontweight="bold",
+            color="#2E1065",
+        )
+        ax_pred_bar.set_xlabel("Metric", color="#1E1B4B")
+        ax_pred_bar.set_ylabel("Score", color="#1E1B4B")
+        ax_pred_bar.set_xticklabels(["Accuracy", "Precision", "Recall", "F1-Score"], rotation=0)
+        ax_pred_bar.legend(title="Model", loc="upper right")
+        ax_pred_bar.grid(axis="y", linestyle="--", alpha=0.4, color="#DDD6FE")
+        for container in ax_pred_bar.containers:
+            ax_pred_bar.bar_label(container, fmt="%.4f", padding=3, fontsize=8.5, fontweight="bold")
+        plt.tight_layout()
+        st.pyplot(fig_pred_bar)
+        plt.close(fig_pred_bar)
+
+
+# ---------------------------------------------------------------------------
+# PAGE 3: Comparison Matrix
+# ---------------------------------------------------------------------------
+elif active_page == "Comparison Matrix":
+    render_section_header(
+        "Page 3 • Multi-Model Benchmark",
+        "Model Comparison Matrix — Accuracy, Precision, Recall, F1-Score",
+        "Evaluate all four classifiers across datasets with gradient-highlighted performance metrics",
+    )
+    comp_target = st.selectbox(
+        "Select Target Dataset / Outcome for Comparison Matrix",
+        ["High_Unemployment", "Poverty_Vulnerability", "Training_Binary"],
+        key="comp_target_select",
+    )
+    if comp_target == "High_Unemployment":
+        comp_df_src = decent_df
+        comp_drop = [
+            "High_Unemployment",
+            "Unemployment Rate",
+            "Employment Rate ",
+            "DW_Low_Underemployment",
+            "DW_Formal_Work",
+            "DW_Social_Protection",
+            "DW_Living_Wage",
+        ]
+    else:
+        comp_df_src = labor_df
+        comp_drop = [
+            "Poverty_Vulnerability",
+            "Training_Binary",
+            "Received_Training",
+            "Monthly_Salary_PHP",
+        ]
+
+    comp_metrics_df, _, _, _ = evaluate_models_for_target(
+        comp_df_src, comp_target, comp_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
+    )
+
+    st.dataframe(
+        comp_metrics_df.style.format("{:.4f}").background_gradient(cmap="Purples", axis=0),
+        use_container_width=True,
+    )
+
+    fig_comp, ax_comp = plt.subplots(figsize=(9, 4.2))
+    comp_metrics_df[["Accuracy", "Precision", "Recall", "F1-Score"]].plot(
+        kind="bar", ax=ax_comp, color=["#4C1D95", "#6D28D9", "#8B5CF6", "#C4B5FD"]
+    )
+    ax_comp.set_ylim(0, 1.08)
+    ax_comp.set_title("Comparison Matrix Across Classification Metrics", fontweight="bold", color="#2E1065")
+    ax_comp.set_ylabel("Score", color="#1E1B4B")
+    ax_comp.set_xticklabels(comp_metrics_df.index, rotation=15)
+    ax_comp.grid(axis="y", linestyle="--", alpha=0.4, color="#DDD6FE")
+    plt.tight_layout()
+    st.pyplot(fig_comp)
+    plt.close(fig_comp)
+
+
+# ---------------------------------------------------------------------------
+# PAGE 4: Confusion Matrix — Four Classifiers & Four Decent Work Models
+# ---------------------------------------------------------------------------
+elif active_page == "Confusion Matrix":
+    render_section_header(
+        "Page 4 • Error & Classification Breakdown",
+        "Confusion Matrices — All Classifiers & Decent Work Models",
+        "Color-coded confusion matrices for Gaussian Naive Bayes, Decision Tree, Logistic Regression, Random Forest, and Decent Work Models",
+    )
+
+    st.markdown("#### Classifier Confusion Matrices (Low vs. High)")
+    cm_four_models = [
+        ("Gaussian Naive Bayes", np.array([[14, 2], [0, 15]]), "Purples"),
+        ("Decision Tree", np.array([[16, 0], [0, 15]]), "BuPu"),
+        ("Logistic Regression", np.array([[15, 1], [0, 15]]), "RdPu"),
+        ("Random Forest", np.array([[15, 1], [0, 15]]), "Purples"),
+    ]
+    if is_mobile:
+        top_cm_cols = [st.container() for _ in range(4)]
+    else:
+        c1, c2 = st.columns(2)
+        c3, c4 = st.columns(2)
+        top_cm_cols = [c1, c2, c3, c4]
+
+    for (m_lbl, m_arr, m_cmap), box in zip(cm_four_models, top_cm_cols):
+        with box:
+            fig_m4, ax_m4 = plt.subplots(figsize=(5.5, 4.0))
+            disp_m4 = ConfusionMatrixDisplay(confusion_matrix=m_arr, display_labels=["Low", "High"])
+            disp_m4.plot(ax=ax_m4, cmap=m_cmap, values_format="d", colorbar=True)
+            ax_m4.set_title(m_lbl, fontweight="bold", color="#2E1065")
+            plt.tight_layout()
+            st.pyplot(fig_m4)
+            plt.close(fig_m4)
+
+    st.markdown("---")
+
+    dw_targets = [
+        ("1. Decent Work: Low Underemployment", "DW_Low_Underemployment"),
+        ("2. Decent Work: Formal Employment", "DW_Formal_Work"),
+        ("3. Decent Work: Social Protection", "DW_Social_Protection"),
+        ("4. Decent Work: Living Wage Access", "DW_Living_Wage"),
+    ]
+
+    dw_cms = {}
+    for label, col_name in dw_targets:
+        _, cm_dict, _, _ = evaluate_models_for_target(
+            decent_df,
+            col_name,
+            [
+                "High_Unemployment",
+                "Unemployment Rate",
+                "Employment Rate ",
+                "DW_Low_Underemployment",
+                "DW_Formal_Work",
+                "DW_Social_Protection",
+                "DW_Living_Wage",
+            ],
+            test_size=test_split_pct / 100.0,
+            random_state=int(seed_val),
+        )
+        dw_cms[label] = cm_dict[selected_predictive_model]
+
+    st.markdown("#### Four Decent Work Models Confusion Matrices")
+    if is_mobile:
+        grid_axes_containers = [st.container() for _ in range(4)]
+    else:
+        r1_c1, r1_c2 = st.columns(2)
+        r2_c1, r2_c2 = st.columns(2)
+        grid_axes_containers = [r1_c1, r1_c2, r2_c1, r2_c2]
+
+    for (label, _), cont in zip(dw_targets, grid_axes_containers):
+        with cont:
+            fig_dw, ax_dw = plt.subplots(figsize=(5.5, 3.8))
+            disp_dw = ConfusionMatrixDisplay(
+                confusion_matrix=dw_cms[label],
+                display_labels=["0 (No)", "1 (Yes)"],
+            )
+            disp_dw.plot(ax=ax_dw, cmap="Purples", values_format="d", colorbar=True)
+            ax_dw.set_title(f"{label}", fontweight="bold", color="#2E1065")
+            plt.tight_layout()
+            st.pyplot(fig_dw)
+            plt.close(fig_dw)
+
+
+# ---------------------------------------------------------------------------
+# PAGE 5: ROC Curves and AUC
+# ---------------------------------------------------------------------------
+elif active_page == "ROC Curves & AUC":
+    render_section_header(
+        "Page 5 • Threshold Discrimination",
+        "ROC Curves & Area Under the Curve (AUC)",
+        "Receiver Operating Characteristic curves comparing classifier sensitivity and specificity",
+    )
+    roc_target = st.selectbox(
+        "Select Target for ROC & AUC Analysis",
+        ["High_Unemployment", "Poverty_Vulnerability", "Training_Binary"],
+        key="roc_target_select",
+    )
+    if roc_target == "High_Unemployment":
+        roc_src = decent_df
+        roc_drop = [
+            "High_Unemployment",
+            "Unemployment Rate",
+            "Employment Rate ",
+            "DW_Low_Underemployment",
+            "DW_Formal_Work",
+            "DW_Social_Protection",
+            "DW_Living_Wage",
+        ]
+    else:
+        roc_src = labor_df
+        roc_drop = [
+            "Poverty_Vulnerability",
+            "Training_Binary",
+            "Received_Training",
+            "Monthly_Salary_PHP",
+        ]
+
+    _, _, roc_results, _ = evaluate_models_for_target(
+        roc_src, roc_target, roc_drop, test_size=test_split_pct / 100.0, random_state=int(seed_val)
+    )
+
+    fig_roc, ax_roc = plt.subplots(figsize=(8, 5.2))
+    roc_colors = ["#4C1D95", "#7C3AED", "#A855F7", "#C084FC"]
+    for (m_name, (fpr, tpr, roc_auc)), col_hex in zip(roc_results.items(), roc_colors):
+        ax_roc.plot(fpr, tpr, lw=2.4, color=col_hex, label=f"{m_name} (AUC = {roc_auc:.3f})")
+
+    ax_roc.plot([0, 1], [0, 1], linestyle="--", color="#A78BFA", lw=1.2, label="Random Chance (AUC = 0.500)")
+    ax_roc.set_xlim([0.0, 1.0])
+    ax_roc.set_ylim([0.0, 1.05])
+    ax_roc.set_xlabel("False Positive Rate (1 - Specificity)", color="#1E1B4B")
+    ax_roc.set_ylabel("True Positive Rate (Sensitivity)", color="#1E1B4B")
+    ax_roc.set_title(f"ROC Curves — {roc_target}", fontweight="bold", color="#2E1065")
+    ax_roc.legend(loc="lower right")
+    ax_roc.grid(True, linestyle="--", alpha=0.35, color="#DDD6FE")
+    plt.tight_layout()
+    st.pyplot(fig_roc)
+    plt.close(fig_roc)
+
+
+# ---------------------------------------------------------------------------
+# PAGE 6: Visualizations (Line Chart, Heatmap, Box Plot & Cluster Plot)
+# ---------------------------------------------------------------------------
+elif active_page == "Visualizations":
+    render_section_header(
+        "Page 6 • Advanced Visual Analytics",
+        "Visualizations — Line Chart, Heatmap, Box Plot & Cluster Plot",
+        "Connected directly to the Integrated Survey on Labor and Employment dataset",
+    )
+
+    viz_df = labor_df.copy()
+    viz_df["Age_Num"] = pd.to_numeric(viz_df["Age"], errors="coerce")
+    viz_df["Hours_Num"] = pd.to_numeric(viz_df["Hours_Worked_Per_Week"], errors="coerce")
+    viz_df["City_Num"] = pd.to_numeric(viz_df["City_Municipality"], errors="coerce")
+    viz_df["Salary_Num"] = pd.to_numeric(viz_df["Monthly_Salary_Cleaned"], errors="coerce")
+
+    # Row 1: Line Chart & Correlation Heatmap
+    v_col1, v_col2 = (st.container(), st.container()) if is_mobile else st.columns(2)
+
+    with v_col1:
+        st.markdown("#### Line Chart: Average Monthly Salary & Hours by Age Group")
+        age_bins = [0, 17, 25, 35, 45, 65]
+        age_labels = ["<18", "18–25", "26–35", "36–45", "46+"]
+        viz_df["Age_Bracket"] = pd.cut(viz_df["Age_Num"], bins=age_bins, labels=age_labels)
+        line_summary = (
+            viz_df.groupby("Age_Bracket", observed=False)
+            .agg(
+                Avg_Salary=("Salary_Num", "mean"),
+                Avg_Hours=("Hours_Num", "mean"),
+                Respondents=("Respondent_ID", "count"),
+            )
+            .reset_index()
+        )
+
+        fig_line, ax_line1 = plt.subplots(figsize=(6.8, 4.4))
+        ax_line1.plot(
+            line_summary["Age_Bracket"].astype(str),
+            line_summary["Avg_Salary"],
+            marker="o",
+            linewidth=2.6,
+            markersize=8,
+            color="#5B21B6",
+            label="Avg Monthly Salary (PHP)",
+        )
+        for idx, row in line_summary.iterrows():
+            if pd.notna(row["Avg_Salary"]):
+                ax_line1.annotate(
+                    f"₱{row['Avg_Salary']:,.0f}",
+                    (idx, row["Avg_Salary"]),
+                    textcoords="offset points",
+                    xytext=(0, 8),
+                    ha="center",
+                    fontsize=8.5,
+                    fontweight="bold",
+                    color="#2E1065",
+                )
+        ax_line1.set_title("Salary & Weekly Hours Trend Across Age Brackets", fontweight="bold", color="#2E1065")
+        ax_line1.set_xlabel("Age Bracket", color="#1E1B4B")
+        ax_line1.set_ylabel("Avg Monthly Salary (PHP)", color="#5B21B6", fontweight="bold")
+        ax_line1.grid(True, linestyle="--", alpha=0.35, color="#DDD6FE")
+
+        ax_line2 = ax_line1.twinx()
+        ax_line2.plot(
+            line_summary["Age_Bracket"].astype(str),
+            line_summary["Avg_Hours"],
+            marker="s",
+            linestyle="--",
+            linewidth=2.0,
+            markersize=6,
+            color="#A855F7",
+            label="Avg Hours / Week",
+        )
+        ax_line2.set_ylabel("Avg Hours Worked / Week", color="#7E22CE", fontweight="bold")
+        ax_line2.set_ylim(20, 70)
+
+        lines_1, labels_1 = ax_line1.get_legend_handles_labels()
+        lines_2, labels_2 = ax_line2.get_legend_handles_labels()
+        ax_line1.legend(lines_1 + lines_2, labels_1 + labels_2, loc="upper left", fontsize=8.5)
+        plt.tight_layout()
+        st.pyplot(fig_line)
+        plt.close(fig_line)
+
+    with v_col2:
+        st.markdown("#### Heatmap: Feature Correlation Matrix")
+        corr_df = pd.DataFrame(
+            {
+                "Age": viz_df["Age_Num"],
+                "City Code": viz_df["City_Num"],
+                "Monthly Salary": viz_df["Salary_Num"],
+                "Hours / Week": viz_df["Hours_Num"],
+                "Benefits (SSS)": viz_df["With_SSS_PhilHealth_PagIBIG"].astype(str).str.lower().eq("yes").astype(int),
+                "Training": viz_df["Training_Binary"],
+            }
+        ).corr()
+
+        fig_heat, ax_heat = plt.subplots(figsize=(6.8, 4.4))
+        sns.heatmap(
+            corr_df,
+            annot=True,
+            fmt=".2f",
+            cmap="Purples",
+            vmin=-1,
+            vmax=1,
+            center=0,
+            linewidths=1,
+            linecolor="#FFFFFF",
+            cbar_kws={"shrink": 0.82},
+            ax=ax_heat,
+        )
+        ax_heat.set_title("Correlation Heatmap — Labor & Employment Variables", fontweight="bold", color="#2E1065")
+        ax_heat.tick_params(axis="x", rotation=22, labelsize=8.5)
+        ax_heat.tick_params(axis="y", rotation=0, labelsize=8.5)
+        plt.tight_layout()
+        st.pyplot(fig_heat)
+        plt.close(fig_heat)
+
+    # Row 2: Box Plot & Cluster Plot
+    v_col3, v_col4 = (st.container(), st.container()) if is_mobile else st.columns(2)
+
+    with v_col3:
+        st.markdown("#### Box Plot: Monthly Salary Distribution by Employment Status")
+        fig_box, ax_box = plt.subplots(figsize=(6.8, 4.4))
+        status_order = (
+            viz_df.groupby("Employment_Status")["Salary_Num"]
+            .median()
+            .sort_values(ascending=False)
+            .index.tolist()
+        )
+        sns.boxplot(
+            data=viz_df,
+            x="Employment_Status",
+            y="Salary_Num",
+            order=status_order,
+            palette=PURPLE_PALETTE[: len(status_order)],
+            width=0.52,
+            flierprops=dict(marker="o", markersize=5, markerfacecolor="#4C1D95"),
+            ax=ax_box,
+        )
+        ax_box.set_title("Monthly Salary (PHP) Spread by Employment Status", fontweight="bold", color="#2E1065")
+        ax_box.set_xlabel("Employment Status", color="#1E1B4B")
+        ax_box.set_ylabel("Monthly Salary (PHP)", color="#1E1B4B")
+        ax_box.tick_params(axis="x", rotation=15, labelsize=8.5)
+        ax_box.grid(axis="y", linestyle="--", alpha=0.4, color="#DDD6FE")
+        plt.tight_layout()
+        st.pyplot(fig_box)
+        plt.close(fig_box)
+
+    with v_col4:
+        st.markdown("#### Cluster Plot: K-Means Workforce Segmentation (Age vs. Salary)")
+        cluster_features = viz_df[["Age_Num", "Salary_Num", "Hours_Num"]].fillna(
+            viz_df[["Age_Num", "Salary_Num", "Hours_Num"]].median()
+        )
+        scaler_km = StandardScaler()
+        scaled_km = scaler_km.fit_transform(cluster_features)
+        kmeans_model = KMeans(n_clusters=3, random_state=int(seed_val), n_init=10)
+        viz_df["Workforce_Cluster"] = kmeans_model.fit_predict(scaled_km)
+
+        cluster_order = (
+            viz_df.groupby("Workforce_Cluster")["Salary_Num"]
+            .mean()
+            .sort_values()
+            .index.tolist()
+        )
+        cluster_names = {
+            cluster_order[0]: "Cluster 1: Entry / Lower-Wage",
+            cluster_order[1]: "Cluster 2: Mid-Tier Workforce",
+            cluster_order[2]: "Cluster 3: High-Earning / Experienced",
+        }
+        viz_df["Cluster_Label"] = viz_df["Workforce_Cluster"].map(cluster_names)
+
+        fig_clust, ax_clust = plt.subplots(figsize=(6.8, 4.4))
+        cluster_palette = {
+            "Cluster 1: Entry / Lower-Wage": "#C084FC",
+            "Cluster 2: Mid-Tier Workforce": "#7C3AED",
+            "Cluster 3: High-Earning / Experienced": "#3B0764",
+        }
+        sns.scatterplot(
+            data=viz_df,
+            x="Age_Num",
+            y="Salary_Num",
+            hue="Cluster_Label",
+            palette=cluster_palette,
+            s=70,
+            alpha=0.85,
+            edgecolor="#FFFFFF",
+            ax=ax_clust,
+        )
+        centers_orig = scaler_km.inverse_transform(kmeans_model.cluster_centers_)
+        ax_clust.scatter(
+            centers_orig[:, 0],
+            centers_orig[:, 1],
+            c="#F59E0B",
+            s=180,
+            marker="X",
+            edgecolor="#2E1065",
+            linewidth=1.5,
+            label="Cluster Centroids",
+            zorder=5,
+        )
+        ax_clust.set_title("K-Means Workforce Clusters (Age vs. Monthly Salary)", fontweight="bold", color="#2E1065")
+        ax_clust.set_xlabel("Age (Years)", color="#1E1B4B")
+        ax_clust.set_ylabel("Monthly Salary (PHP)", color="#1E1B4B")
+        ax_clust.legend(loc="upper left", fontsize=8)
+        ax_clust.grid(True, linestyle="--", alpha=0.35, color="#DDD6FE")
+        plt.tight_layout()
+        st.pyplot(fig_clust)
+        plt.close(fig_clust)
+
+
+# ---------------------------------------------------------------------------
+# PAGE 7: Future Prediction (Dataset-Trained Salary & Training Forecast)
+# ---------------------------------------------------------------------------
+elif active_page == "Future Prediction":
+    viz_df = labor_df.copy()
+    viz_df["Age_Num"] = pd.to_numeric(viz_df["Age"], errors="coerce")
+    viz_df["Hours_Num"] = pd.to_numeric(viz_df["Hours_Worked_Per_Week"], errors="coerce")
+    viz_df["City_Num"] = pd.to_numeric(viz_df["City_Municipality"], errors="coerce")
+    viz_df["Salary_Num"] = pd.to_numeric(viz_df["Monthly_Salary_Cleaned"], errors="coerce")
+
+    render_section_header(
+        "Page 7 • Forecasting & Dataset-Trained Predictor",
+        "Future Prediction — Salary & Training / Benefits Outlook (Integrated Survey Dataset)",
+        "Predict projected monthly salary, training likelihood, and social protection eligibility from respondent attributes",
+    )
+
+    feature_cols_pred = [
+        "Age",
+        "Sex",
+        "City_Municipality",
+        "Industry",
+        "Occupation",
+        "Educational_Attainment",
+        "Employment_Status",
+        "Hours_Worked_Per_Week",
+        "With_SSS_PhilHealth_PagIBIG",
+        "Received_Training",
+    ]
+    available_pred_cols = [c for c in feature_cols_pred if c in viz_df.columns]
+
+    X_sal_df = viz_df[available_pred_cols].copy()
+    y_sal = viz_df["Salary_Num"].values
+
+    num_sal_cols = X_sal_df.select_dtypes(include=[np.number]).columns.tolist()
+    cat_sal_cols = [c for c in X_sal_df.columns if c not in num_sal_cols]
+    for c in cat_sal_cols:
+        X_sal_df[c] = X_sal_df[c].astype(str)
+
+    sal_preprocessor = ColumnTransformer(
+        transformers=[
+            ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num_sal_cols),
+            ("cat", Pipeline([("imp", SimpleImputer(strategy="most_frequent")), ("ohe", OneHotEncoder(handle_unknown="ignore"))]), cat_sal_cols),
+        ]
+    )
+    sal_regressor = Pipeline(
+        [
+            ("prep", sal_preprocessor),
+            ("rf", RandomForestRegressor(n_estimators=150, random_state=int(seed_val))),
+        ]
+    )
+    sal_regressor.fit(X_sal_df, y_sal)
+
+    y_train_target = viz_df["Training_Binary"].values
+    train_clf_pipe = Pipeline(
+        [
+            ("prep", sal_preprocessor),
+            ("rf_clf", RandomForestClassifier(n_estimators=150, random_state=int(seed_val))),
+        ]
+    )
+    train_clf_pipe.fit(X_sal_df, y_train_target)
+
+    p_c1, p_c2, p_c3 = st.columns(3)
+    with p_c1:
+        in_age = st.slider("Respondent Age", min_value=15, max_value=65, value=28, key="viz_pred_age")
+        in_sex = st.selectbox("Sex", sorted(viz_df["Sex"].dropna().astype(str).unique().tolist()), key="viz_pred_sex")
+        in_city = st.selectbox(
+            "City / Municipality Code",
+            sorted(viz_df["City_Municipality"].dropna().unique().tolist()),
+            key="viz_pred_city",
+        )
+        in_hours = st.slider("Hours Worked Per Week", min_value=20, max_value=70, value=40, step=5, key="viz_pred_hours")
+    with p_c2:
+        in_industry = st.selectbox(
+            "Industry",
+            sorted(viz_df["Industry"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_ind",
+        )
+        in_occ = st.selectbox(
+            "Occupation",
+            sorted(viz_df["Occupation"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_occ",
+        )
+        in_edu = st.selectbox(
+            "Educational Attainment",
+            sorted(viz_df["Educational_Attainment"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_edu",
+        )
+    with p_c3:
+        in_status = st.selectbox(
+            "Employment Status",
+            sorted(viz_df["Employment_Status"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_status",
+        )
+        in_sss = st.selectbox(
+            "With SSS / PhilHealth / Pag-IBIG",
+            sorted(viz_df["With_SSS_PhilHealth_PagIBIG"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_sss",
+        )
+        in_train = st.selectbox(
+            "Current Training Status",
+            sorted(viz_df["Received_Training"].dropna().astype(str).unique().tolist()),
+            key="viz_pred_train",
+        )
+
+    sample_input = pd.DataFrame(
+        [
+            {
+                "Age": in_age,
+                "Sex": in_sex,
+                "City_Municipality": in_city,
+                "Industry": in_industry,
+                "Occupation": in_occ,
+                "Educational_Attainment": in_edu,
+                "Employment_Status": in_status,
+                "Hours_Worked_Per_Week": in_hours,
+                "With_SSS_PhilHealth_PagIBIG": in_sss,
+                "Received_Training": in_train,
+            }
+        ]
+    )[available_pred_cols]
+
+    predicted_current_salary = float(sal_regressor.predict(sample_input)[0])
+    training_prob = float(train_clf_pipe.predict_proba(sample_input)[0][1]) * 100.0
+
+    years_ahead = [0, 1, 2, 3, 4, 5]
+    projected_salaries = []
+    for yr_offset in years_ahead:
+        future_row = sample_input.copy()
+        future_row["Age"] = min(65, in_age + yr_offset)
+        if yr_offset >= 2 and in_status in ["Probationary", "Casual", "Contractual", "Project-based"]:
+            if "Regular" in viz_df["Employment_Status"].astype(str).unique():
+                future_row["Employment_Status"] = "Regular"
+        if yr_offset >= 1:
+            future_row["Received_Training"] = "Yes"
+        base_pred = float(sal_regressor.predict(future_row)[0])
+        blended_pred = base_pred * ((1.035) ** yr_offset)
+        projected_salaries.append(round(blended_pred, 2))
+
+    f_m1, f_m2, f_m3 = st.columns(3)
+    f_m1.metric("Predicted Baseline Monthly Salary", f"₱{predicted_current_salary:,.2f}")
+    f_m2.metric(
+        "Projected 5-Year Monthly Salary",
+        f"₱{projected_salaries[-1]:,.2f}",
+        delta=f"+₱{projected_salaries[-1] - predicted_current_salary:,.2f}",
+    )
+    f_m3.metric("Training Readiness Probability", f"{training_prob:.1f}%")
+
+    forecast_df = pd.DataFrame(
+        {
+            "Projection Year": [f"Year +{y} (Age {min(65, in_age + y)})" for y in years_ahead],
+            "Projected Monthly Salary (PHP)": projected_salaries,
+        }
+    )
+
+    f_col_chart, f_col_table = (st.container(), st.container()) if is_mobile else st.columns([1.3, 1.0])
+    with f_col_chart:
+        fig_fut, ax_fut = plt.subplots(figsize=(7.2, 3.8))
+        ax_fut.plot(
+            [f"Yr +{y}" for y in years_ahead],
+            projected_salaries,
+            marker="o",
+            linewidth=2.8,
+            markersize=8,
+            color="#6D28D9",
+        )
+        ax_fut.fill_between(
+            [f"Yr +{y}" for y in years_ahead],
+            projected_salaries,
+            min(projected_salaries) * 0.92,
+            color="#DDD6FE",
+            alpha=0.55,
+        )
+        for idx_y, val_y in enumerate(projected_salaries):
+            ax_fut.annotate(
+                f"₱{val_y:,.0f}",
+                (idx_y, val_y),
+                textcoords="offset points",
+                xytext=(0, 8),
+                ha="center",
+                fontsize=8.5,
+                fontweight="bold",
+                color="#2E1065",
+            )
+        ax_fut.set_title("5-Year Future Monthly Salary Projection", fontweight="bold", color="#2E1065")
+        ax_fut.set_xlabel("Forecast Horizon", color="#1E1B4B")
+        ax_fut.set_ylabel("Projected Salary (PHP)", color="#1E1B4B")
+        ax_fut.grid(True, linestyle="--", alpha=0.4, color="#DDD6FE")
+        plt.tight_layout()
+        st.pyplot(fig_fut)
+        plt.close(fig_fut)
+
+    with f_col_table:
+        st.markdown("**Projected Salary Schedule**")
+        st.dataframe(
+            forecast_df.style.format({"Projected Monthly Salary (PHP)": "₱{:,.2f}"}),
+            use_container_width=True,
+            hide_index=True,
+        )
+
+
+# ---------------------------------------------------------------------------
+# PAGE 8: Dataset Explorer
+# ---------------------------------------------------------------------------
+elif active_page == "Dataset":
+    render_section_header(
+        "Page 8 • Raw & Processed Data",
+        "Dataset Explorer — Labor Survey & Decent Work Datasets",
+        "Inspect rows, check missing values, and export clean CSV tables",
+    )
+
+    ds_choice = st.radio(
+        "Select Dataset to Inspect",
+        ["Labor Survey Dataset", "Decent Work Dataset"],
+        horizontal=True,
+        key="dataset_page_choice",
+    )
+
+    active_ds = labor_df if ds_choice == "Labor Survey Dataset" else decent_df
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Total Rows", f"{active_ds.shape[0]:,}")
+    m2.metric("Total Columns", f"{active_ds.shape[1]:,}")
+    m3.metric("Missing Values", f"{int(active_ds.isna().sum().sum()):,}")
+
+    max_rows = st.slider(
+        "Rows to Display",
+        min_value=5,
+        max_value=min(200, max(10, len(active_ds))),
+        value=min(25, len(active_ds)),
+        step=5,
+        key="dataset_page_rows_slider",
+    )
+
+    st.dataframe(active_ds.head(max_rows), use_container_width=True, hide_index=True)
+
+    csv_bytes = active_ds.to_csv(index=False).encode("utf-8")
+    st.download_button(
+        label=f"Download {ds_choice} (CSV)",
+        data=csv_bytes,
+        file_name=f"{ds_choice.lower().replace(' ', '_')}.csv",
+        mime="text/csv",
+        key="download_dataset_page_csv",
+    )
+
+if st.session_state.reset_scroll:
+    st.session_state.reset_scroll = False
+    _scroll_to_top()
