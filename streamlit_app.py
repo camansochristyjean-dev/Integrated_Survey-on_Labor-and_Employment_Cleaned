@@ -683,7 +683,6 @@ st.markdown(
         </div>
         <div>
             <h1>Integrated Survey on Labor and Employment</h1>
-            <p>Descriptive Analytics • Predictive Models (GNB, Decision Tree, Logistic Regression, Random Forest) • Comparison Matrix • Confusion Matrices • ROC & AUC</p>
         </div>
     </div>
     """,
